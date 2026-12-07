@@ -1,0 +1,30 @@
+# Python bytecode and test caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local environments
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# QuadraPyramid runtime files
+*.log
+/assets/accounts/accounts.json
+/assets/accounts/accounts.tmp
+
+# Build outputs
+/build/
+/dist/
+/QuadraPyramid_Demo.zip
+
+# Operating system files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Others
+test/
+*.docx

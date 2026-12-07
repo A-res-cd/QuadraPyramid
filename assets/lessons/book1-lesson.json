@@ -1,0 +1,12 @@
+{
+  "spreads": [
+    {
+      "left": "Level 1: Lesson overview\n\nThis is a sample page. Add the topic and a short introduction here.\n\nWhat should the reader know by the end?",
+      "right": "Key ideas\n\nAdd the important terms here. Give each term a short explanation and a simple example."
+    },
+    {
+      "left": "Worked example\n\nPut an example here. Walk through it one step at a time so the reader can follow along.",
+      "right": "Quick check\n\nAdd a practice question here.\n\nFinish with a short recap of the lesson."
+    }
+  ]
+}
