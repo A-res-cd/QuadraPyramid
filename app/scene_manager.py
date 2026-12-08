@@ -44,12 +44,31 @@ class SceneManager:
             screen.blit(self.fade_overlay, (0, 0))
 
 class MainMenuScene:
-    def __init__(self, font, background, panel_font, hover_sfx, click_sfx, bg_music, on_start):
+    PROFILE_CARD_POSITION = (62, 26)
+
+    def __init__(
+        self, font, background, panel_font, hover_sfx, click_sfx, bg_music, on_start,
+        *, on_profile, obtained_books, get_checkpoint, cleared_rooms, level_room_ids,
+    ):
         self.background = pygame.transform.smoothscale(background.convert(), (WINDOW_WIDTH, WINDOW_HEIGHT))
         self.title_label = self.render_title(font)
         self.title_rect = self.title_label.get_rect(midtop=(WINDOW_WIDTH // 2, 182))
-        self.panel = MenuPanel(font, panel_font, hover_sfx=hover_sfx, click_sfx=click_sfx)
+        self.panel = MenuPanel(
+            font, panel_font, hover_sfx=hover_sfx, click_sfx=click_sfx,
+            obtained_books=obtained_books,
+            cleared_rooms=cleared_rooms,
+            level_room_ids=level_room_ids,
+        )
         self.on_start = on_start
+        self.on_profile = on_profile
+        self.get_checkpoint = get_checkpoint
+        self.is_guest = False
+        self.profile_name = None
+        self.profile_lrn = None
+        self.profile_card = None
+        self.logout_rect = None
+        self.logout_label = panel_font.render("Log Out", True, COLORS["puzzle_text"])
+        self.logout_hover_label = panel_font.render("Log Out", True, COLORS["menu_text"])
 
         self.hover_sfx = hover_sfx
         self.click_sfx = click_sfx
@@ -66,6 +85,8 @@ class MainMenuScene:
             ('Sign In', 525, 400, 56, font),
             ('Sign Up', 628, 126, 30, panel_font),
             ('Start', 500, 280, 56, font),
+            ('Continue', 500, 280, 56, font),
+            ('New Game', 580, 280, 56, font),
             ('Progress', 580, 280, 56, font),
         ):
             rect = pygame.Rect(0, 0, width, height)
@@ -74,18 +95,16 @@ class MainMenuScene:
             label = label_font.render(text, True, color)
             self.buttons[text] = (rect, label)
 
+        back_label = panel_font.render("←  Back to Sign In", True, COLORS["puzzle_text"])
+        back_rect = back_label.get_rect().inflate(24, 14)
+        back_rect.topleft = self.PROFILE_CARD_POSITION
+        self.buttons["Back to Sign In"] = (back_rect, back_label)
+
         prompt = "If you don't have an account yet,"
         self.signup_prompt = panel_font.render(prompt, True, COLORS['menu_text'])
         self.signup_prompt_shadow = panel_font.render(prompt, True, COLORS['text_shadow'])
         self.signup_prompt_rect = self.signup_prompt.get_rect(midbottom=(WINDOW_WIDTH // 2, 613))
         self.signup_link_hover = panel_font.render('Sign Up', True, COLORS['quadra_logo_shade'])
-        self.avatar = pygame.Surface((60, 60), pygame.SRCALPHA)
-        pygame.draw.circle(self.avatar, '#CBE7FC', (30, 30), 30)
-        pygame.draw.circle(self.avatar, '#7791A6', (30, 25), 10)
-        pygame.draw.ellipse(self.avatar, '#7791A6', (5, 43, 50, 26))
-        avatar_mask = pygame.Surface(self.avatar.get_size(), pygame.SRCALPHA)
-        pygame.draw.circle(avatar_mask, 'white', (30, 30), 30)
-        self.avatar.blit(avatar_mask, (0, 0), special_flags=pygame.BLEND_RGBA_MULT)
         self.visible_buttons = ('Sign In', 'Sign Up')
         self.pressed_button = None
 
@@ -113,31 +132,108 @@ class MainMenuScene:
 
         return pygame.transform.scale(title, (title.get_width() * 3, title.get_height() * 3))
 
+    def refresh_play_buttons(self):
+        checkpoint = self.get_checkpoint()
+        if checkpoint is not None or 1 in self.panel.obtained_books:
+            self.visible_buttons = ('Continue', 'New Game', 'Progress')
+            self.buttons['Progress'][0].centery = 660
+        else:
+            self.visible_buttons = ('Start', 'Progress')
+            self.buttons['Progress'][0].centery = 580
+
+        self.profile_card = None
+        self.logout_rect = None
+        if self.profile_name is not None:
+            level = checkpoint["level"] if checkpoint is not None else 1
+            self.profile_card = self.render_profile_card(level)
+
+    def render_profile_card(self, level):
+        font = self.panel.body_font
+        width, padding = 384, 14
+        name = f"Name: {self.profile_name}"
+        if font.size(name)[0] > width - 2 * padding:
+            while font.size(name + "...")[0] > width - 2 * padding:
+                name = name[:-1]
+            name += "..."
+
+        label_text = (name, f"LRN: {self.profile_lrn}", "Current Progress", f"Level {level}")
+        line_height = font.get_linesize() + 2
+        height = padding * 2 + 4 * line_height + 8
+        card = pygame.Surface((width, height + 3), pygame.SRCALPHA)
+        rect = pygame.Rect(0, 0, width, height)
+        pygame.draw.rect(card, COLORS["text_shadow"], rect.move(0, 3), border_radius=8)
+        pygame.draw.rect(card, "#FFA46A", rect, border_radius=8)
+        pygame.draw.rect(card, "#A55027", rect, width=2, border_radius=8)
+        for index, text in enumerate(label_text):
+            y = padding + index * line_height + (8 if index >= 2 else 0)
+            label = font.render(text, True, COLORS["puzzle_text"])
+            card.blit(label, (padding, y))
+
+        logout_rect = self.logout_label.get_rect().inflate(12, 4)
+        level_center_y = height - padding - line_height + self.logout_label.get_height() // 2
+        logout_rect.midright = (width - padding, level_center_y)
+        self.logout_rect = logout_rect.move(self.PROFILE_CARD_POSITION)
+        return card
+
+    def button_at(self, position):
+        if self.logout_rect is not None and self.logout_rect.collidepoint(position):
+            return "Log Out"
+        if self.is_guest and self.buttons["Back to Sign In"][0].collidepoint(position):
+            return "Back to Sign In"
+        return next(
+            (text for text in self.visible_buttons if self.buttons[text][0].collidepoint(position)),
+            None,
+        )
+
     def handle_events(self, events):
         for event in events:
             if self.panel.name is not None:
-                if self.panel.handle_event(event) in ('play_guest', "signed_in"):
-                    self.visible_buttons = ('Start', 'Progress')
+                result = self.panel.handle_event(event)
+                if result == 'play_guest' and self.is_guest:
+                    continue
+                if result in ('play_guest', 'signed_in'):
+                    learner_id = self.panel.signed_in_learner_id if result == 'signed_in' else None
+                    try:
+                        profile_name = self.on_profile(learner_id)
+                    except (OSError, ValueError, KeyError):
+                        self.panel.open('Sign In')
+                        self.panel.message = 'Could not load saved progress.'
+                    else:
+                        self.is_guest = result == 'play_guest'
+                        self.profile_name = profile_name
+                        self.profile_lrn = learner_id
+                        self.refresh_play_buttons()
+                elif result == 'confirm_new_game':
+                    self.on_start('New Game')
+                    return
                 continue
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                self.pressed_button = next(
-                    (text for text in self.visible_buttons if self.buttons[text][0].collidepoint(event.pos)),
-                    None,
-                )
+                self.pressed_button = self.button_at(event.pos)
             elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
                 pressed = self.pressed_button
                 self.pressed_button = None
-                if pressed is None or not self.buttons[pressed][0].collidepoint(event.pos):
+                if pressed is None or pressed != self.button_at(event.pos):
                     continue
 
                 self.click_sfx.play()
 
-                if pressed == 'Start':
-                    self.on_start()
+                if pressed == "Log Out":
+                    self.on_profile(None)
+                    self.profile_name = None
+                    self.profile_lrn = None
+                    self.profile_card = None
+                    self.logout_rect = None
+                    self.panel.signed_in_learner_id = None
+                    self.hovered_button = None
+                    self.visible_buttons = ("Sign In", "Sign Up")
                     return
 
-                self.panel.open(pressed)
+                if pressed in ('Start', 'Continue'):
+                    self.on_start(pressed)
+                    return
+
+                self.panel.open("Sign In" if pressed == "Back to Sign In" else pressed)
 
     def update(self, dt):
         self.panel.update_hover()
@@ -146,12 +242,7 @@ class MainMenuScene:
             self.hovered_button = None
             return
 
-        mouse_pos = pygame.mouse.get_pos()
-        hovered = next(
-            (name for name in self.visible_buttons
-             if self.buttons[name][0].collidepoint(mouse_pos)),
-             None,
-        )
+        hovered = self.button_at(pygame.mouse.get_pos())
 
         if hovered is not None and hovered != self.hovered_button:
             self.hover_sfx.play()
@@ -161,8 +252,21 @@ class MainMenuScene:
     def draw(self, screen):
         screen.blit(self.background, (0, 0))
         screen.blit(self.title_label, self.title_rect)
-        screen.blit(self.avatar, (62, 26))
         mouse_pos = pygame.mouse.get_pos()
+        if self.profile_card is not None:
+            screen.blit(self.profile_card, self.PROFILE_CARD_POSITION)
+            hovered = self.panel.name is None and self.logout_rect.collidepoint(mouse_pos)
+            color = "#783817" if hovered else "#FFD2A5"
+            label = self.logout_hover_label if hovered else self.logout_label
+            pygame.draw.rect(screen, color, self.logout_rect, border_radius=4)
+            screen.blit(label, label.get_rect(center=self.logout_rect.center))
+        if self.is_guest:
+            rect, label = self.buttons["Back to Sign In"]
+            draw_menu_button(
+                screen, rect, label,
+                hovered=self.panel.name is None and rect.collidepoint(mouse_pos),
+                pressed=self.pressed_button == "Back to Sign In",
+            )
         if 'Sign Up' in self.visible_buttons:
             screen.blit(self.signup_prompt_shadow, self.signup_prompt_rect.move(1, 2))
             screen.blit(self.signup_prompt, self.signup_prompt_rect)
@@ -188,7 +292,7 @@ class MainMenuScene:
             self.panel.draw(screen)
 
 class SceneLevel1:
-    def __init__(self, font, background, player, cage, on_exit=None, *, dialogue=None):
+    def __init__(self, font, background, player, cage, on_exit=None, *, dialogue=None, cage_unlock_sfx=None):
         sx = WINDOW_WIDTH / background.get_width()
         sy = WINDOW_HEIGHT / background.get_height()
 
@@ -220,10 +324,15 @@ class SceneLevel1:
         self.spawn_point = (self.cage_floor.centerx, self.cage_floor.bottom - 2)
         self.intro_delay = 3.0 if self.dialogue is not None else None
 
+        self.cage_unlock_sfx = cage_unlock_sfx
+
     def handle_events(self, events):
         if self.dialogue is not None and self.dialogue.active:
             self.dialogue.handle_events(events)
-            self.cage_locked = self.dialogue.active
+            if self.cage_locked and not self.dialogue.active:
+                self.cage_locked = False
+                if self.cage_unlock_sfx is not None:
+                    self.cage_unlock_sfx.play()
 
     def update(self, dt):
 
@@ -247,28 +356,13 @@ class SceneLevel1:
 
         if self.cage_locked:
             return
+
         self.player.update(dt, floor=self.floor)
         # Walking off the right side leads to the Burial Room.
         if (self.on_exit is not None
                 and self.player.hitbox.centerx >= WINDOW_WIDTH
                 and self.player.direction.x > 0):
             self.on_exit()
-
-    # debug only
-    # def update(self, dt):
-    #     floor = self.cage_floor if self.cage_locked else self.floor
-    #     self.player.update(dt, floor=floor)
-
-    #     if self.cage_locked or self.on_exit is None:
-    #         return
-
-    #     x = self.player.hitbox.centerx
-    #     dx = self.player.direction.x
-
-    #     if x >= WINDOW_WIDTH and dx > 0:
-    #         self.on_exit("left")
-    #     elif x <= 0 and dx < 0:
-    #         self.on_exit("right")
 
     def draw(self, screen):
         screen.blit(self.background, (0, 0))
@@ -281,9 +375,17 @@ class SceneLevel1:
         # pygame.draw.rect(screen, "yellow", self.player.hitbox, 2)
         if self.dialogue is not None:
             self.dialogue.draw(screen)
-        
+
+class SceneLevel2:
+    def __init__(self, font, background, player, on_exit=None, *, dialogue=None):
+        self.background
+        pass
+
 class SceneBurialRoom:
-    def __init__(self, font, background, player, chest, entry_side, on_exit, *, reward, level_number, obtained_books):
+    def __init__(
+        self, font, background, player, chest, entry_side, on_exit, *,
+        reward, level_number, obtained_books, on_book_collected, chest_open_sfx, reward_sfx,
+    ):
         self.background = pygame.transform.smoothscale(background.convert(), (WINDOW_WIDTH, WINDOW_HEIGHT))
 
         self.player = player
@@ -293,6 +395,9 @@ class SceneBurialRoom:
         self.level_number = level_number
         self.obtained_books = obtained_books
         self.reward_acquired = level_number in obtained_books
+        self.on_book_collected = on_book_collected
+        self.chest_open_sfx = chest_open_sfx
+        self.reward_sfx = reward_sfx
 
         self.reward_overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
         self.reward_overlay.fill((12, 9, 14, 235))
@@ -340,6 +445,8 @@ class SceneBurialRoom:
         for event in events:
             if event.type == pygame.KEYDOWN and event.key == pygame.K_e:
                 self.chest.handle_events(event)
+                if self.chest.opened:
+                    self.chest_open_sfx.play()
                 return
 
     def update(self, dt):
@@ -353,8 +460,9 @@ class SceneBurialRoom:
                 self.chest.update(dt)
             else:
                 self.reward_acquired = True
-                self.obtained_books.add(self.level_number)
+                self.on_book_collected(self.level_number)
                 self.reward.show_reward()
+                self.reward_sfx.play()
                 print(f"Reward acquired: {self.reward.name}")
             return
 
@@ -371,7 +479,7 @@ class SceneBurialRoom:
     def draw(self, screen):
         screen.blit(self.background, (0, 0))
         screen.blit(self.chest.image, self.chest.rect)
-        pygame.draw.rect(screen, "yellow", self.chest.interaction_rect, 3)
+        # pygame.draw.rect(screen, "yellow", self.chest.interaction_rect, 3)
         screen.blit(self.player.image, self.player.rect)
 
         if not self.chest.opened and self.player.hitbox.colliderect(self.chest.interaction_rect):
@@ -388,7 +496,3 @@ class SceneBurialRoom:
             screen.blit(self.reward_title, title_rect)
             self.reward.draw_reward(screen)
             screen.blit(self.reward_prompt, prompt_rect)
-
-class SceneLevel2:
-    def __init__(self):
-        pass

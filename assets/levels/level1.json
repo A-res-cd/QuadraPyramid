@@ -1,0 +1,19 @@
+{
+  "start_room": "entrance",
+  "rooms": {
+    "entrance": {
+      "background": "background/level1_bg.png",
+      "spawn": [428.5, 662],
+      "exits": {
+        "right": {"room": "burial", "spawn": [96, 710]}
+      }
+    },
+    "burial": {
+      "background": "background/burial_chamber_bg.png",
+      "spawn": [96, 710],
+      "exits": {
+        "left": {"room": "entrance", "spawn": [1190, 705]}
+      }
+    }
+  }
+}

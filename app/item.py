@@ -117,13 +117,16 @@ class BookInventory:
     FRAME_DURATION = 0.14
     BOOK_MARGIN = 50
 
-    def __init__(self, books, obtained_books, font, *, 
-                inventory_open_sfx, inventory_close_sfx, book_open_sfx, page_turn_sfx):
+    def __init__(
+        self, books, obtained_books, font, *,
+        inventory_open_sfx, inventory_close_sfx, book_open_sfx, book_close_sfx, page_turn_sfx,
+    ):
         self.books = books
         self.obtained_books = obtained_books
         self.inventory_open_sfx = inventory_open_sfx
         self.inventory_close_sfx = inventory_close_sfx
         self.book_open_sfx = book_open_sfx
+        self.book_close_sfx = book_close_sfx
         self.page_turn_sfx = page_turn_sfx
 
         self.columns = 4
@@ -182,6 +185,7 @@ class BookInventory:
             else:
                 self.selected_book = None
                 self.pending_spread = None
+                self.book_close_sfx.play()
             return
 
         if self.selected_book is not None:

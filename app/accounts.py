@@ -25,7 +25,7 @@ def save_account(name, learner_id, password):
         "password_hash": password_hash.hex(),
     }
 
-    ACCOUNTS_FILE.parent.mkdir(exist_ok=True)
+    ACCOUNTS_FILE.parent.mkdir(parents=True, exist_ok=True)
     temp_file = ACCOUNTS_FILE.with_suffix(".tmp")
     temp_file.write_text(json.dumps(accounts, indent=4), encoding="utf-8")
     temp_file.replace(ACCOUNTS_FILE)
@@ -45,3 +45,25 @@ def verify_account(name, learner_id, password):
     salt = bytes.fromhex(account["salt"])
     password_hash = pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 600_000)
     return compare_digest(password_hash.hex(), account["password_hash"])
+
+def load_progress(learner_id):
+    accounts = json.loads(ACCOUNTS_FILE.read_text(encoding="utf-8"))
+    account = accounts[learner_id]
+    cleared_rooms = {
+        int(level): set(rooms)
+        for level, rooms in account.get("cleared_rooms", {}).items()
+    }
+    return account["name"], set(account.get("obtained_books", [])), account.get("checkpoint"), cleared_rooms
+
+def save_progress(learner_id, obtained_books, checkpoint, cleared_rooms):
+    accounts = json.loads(ACCOUNTS_FILE.read_text(encoding="utf-8"))
+    account = accounts[learner_id]
+    account["obtained_books"] = sorted(obtained_books)
+    account["checkpoint"] = checkpoint
+    account["cleared_rooms"] = {
+        str(level): sorted(rooms) for level, rooms in cleared_rooms.items()
+    }
+
+    temp_file = ACCOUNTS_FILE.with_suffix(".tmp")
+    temp_file.write_text(json.dumps(accounts, indent=4), encoding="utf-8")
+    temp_file.replace(ACCOUNTS_FILE)

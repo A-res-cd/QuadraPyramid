@@ -5,13 +5,16 @@ from support import *
 from player import Player
 from scene_manager import MainMenuScene, SceneBurialRoom, SceneManager
 from item import Item, BookInventory, load_books
-from levels import create_level
+from levels import create_level, create_level_one, load_level_room_ids
 from menu_panels import PauseMenu
 from hud import HUD
 from logging import print_logging
+from accounts import load_progress, save_progress
 
 
 class Game:
+    LAST_PLAYABLE_LEVEL = 1
+
     def __init__(self):
         pygame.init()
         self.display_surface = pygame.display.set_mode((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SCALED | pygame.RESIZABLE)
@@ -22,26 +25,103 @@ class Game:
 
         self.pause_menu = PauseMenu(self.font, self.ui_components["pause-panel"])
 
+        self.learner_id = None
+        self.obtained_books = set()
+        self.checkpoint = None
+        self.cleared_rooms = {}
+
         self.main_menu = MainMenuScene(
             self.font, self.scene_background['start_screen_bg'], self.panel_font, 
             hover_sfx=self.audio['ui-button-hover'], click_sfx=self.audio['ui-button-click'], 
             bg_music=self.audio['main-menu-theme-2'], # change number for other bg theme (1-3)
-            on_start=self.start_level,
+            on_start=self.play_from_menu,
+            on_profile=self.load_profile,
+            obtained_books=self.obtained_books,
+            get_checkpoint=lambda: self.checkpoint,
+            cleared_rooms=self.cleared_rooms,
+            level_room_ids=load_level_room_ids(self.book_objects),
         )
         self.scene = SceneManager(self.main_menu)
         self.player = self.create_player()
 
         self.hud = HUD(self.ui_components['gear'], self.ui_components['heart'], self.ui_components['heart_empty'], self.ui_components['book'])
 
-        self.obtained_books = set()
-        self.obtained_books.update(self.book_objects.keys()) # debugg
         self.book_inventory = BookInventory(
             self.book_objects, self.obtained_books, self.panel_font,
             inventory_open_sfx=self.audio["book-inventory-open"],
             inventory_close_sfx=self.audio["book-inventory-close"],
             book_open_sfx=self.audio["book-open"],
+            book_close_sfx=self.audio["book-close"],
             page_turn_sfx=self.audio["book-page-turn"],
         )
+
+    def load_profile(self, learner_id):
+        name, books, checkpoint, cleared_rooms = None, set(), None, {}
+        if learner_id is not None:
+            name, books, checkpoint, cleared_rooms = load_progress(learner_id)
+
+        self.learner_id = learner_id
+        self.checkpoint = checkpoint
+        self.obtained_books.clear()
+        self.obtained_books.update(books)
+        self.cleared_rooms.clear()
+        self.cleared_rooms.update(cleared_rooms)
+        return name
+
+    def save_checkpoint(self, scene=None):
+        if scene is None:
+            scene = self.scene.active_scene
+        room_id = getattr(scene, "room_id", None)
+
+        if room_id is None or getattr(scene, "cage_locked", False):
+            return
+
+        self.checkpoint = {
+            "level": scene.level_number,
+            "room": room_id,
+            "position": list(self.player.hitbox.midbottom)
+        }
+
+        if self.learner_id is not None:
+            try:
+                save_progress(self.learner_id, self.obtained_books, self.checkpoint, self.cleared_rooms)
+            except (OSError, ValueError, KeyError) as error:
+                print(f"Could not save progress: {error}")
+
+    def record_book(self, level_number):
+        self.obtained_books.add(level_number)
+        self.save_checkpoint()
+
+    def play_from_menu(self, action):
+        checkpoint = self.checkpoint if action == "Continue" else None
+
+        if action == "New Game":
+            if self.learner_id is not None:
+                try:
+                    save_progress(self.learner_id, set(), None, {})
+                except (OSError, ValueError, KeyError):
+                    self.main_menu.panel.message = "Could not reset the save."
+                    return
+
+            self.obtained_books.clear()
+            self.cleared_rooms.clear()
+            self.checkpoint = None
+
+        if action == "Continue" and checkpoint is None and 1 in self.obtained_books:
+            checkpoint = {
+                "level": 1,
+                "room": "entrance",
+                "position": [WINDOW_WIDTH - 90, 705]
+            }
+
+        self.main_menu.panel.close()
+        self.main_menu.refresh_play_buttons()
+        self.player = self.create_player()
+
+        if checkpoint is not None and checkpoint["level"] == 1:
+            self.scene.fade_to(lambda: create_level_one(self, checkpoint=checkpoint))
+        else:
+            self.start_level(1)
 
     def create_player(self):
         return Player((0, 0), self.player_image['player-idle'], self.player_image['player-walk'], self.player_image['player-jump'])
@@ -86,7 +166,7 @@ class Game:
     def start_level(self, level_number=1):
         self.scene.fade_to(lambda: create_level(self, level_number))
 
-    def open_burial_room(self, source_room, *, entry_side, return_pos, level_number=1):
+    def open_burial_room(self, source_room, *, entry_side, return_pos, level_number=1,):
         def return_to_source():
             self.player.spawn_at(return_pos)
             return source_room
@@ -103,7 +183,10 @@ class Game:
                 on_exit=lambda: self.scene.fade_to(return_to_source),
                 reward=reward,
                 level_number=level_number,
-                obtained_books=self.obtained_books
+                obtained_books=self.obtained_books,
+                on_book_collected=self.record_book,
+                chest_open_sfx=self.audio["chest-open"],
+                reward_sfx=self.audio["item-reward-reveal"],
             )
             self.player.spawn_at(room.spawn_point)
             return room
@@ -117,7 +200,9 @@ class Game:
                 self.player = self.create_player()
                 self.start_level()
             elif action == 'Quit':
+                self.save_checkpoint()
                 self.main_menu.panel.close()
+                self.main_menu.refresh_play_buttons()
                 self.scene.switch(self.main_menu)
                 self.main_menu.bg_music.play(loops=-1)
             return

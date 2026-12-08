@@ -22,10 +22,17 @@ class MenuPanel:
         'Sign Up': (*SIGN_IN_FIELDS, 'Confirm Password'),
     }
 
-    def __init__(self, title_font, body_font, *, hover_sfx, click_sfx):
+    def __init__(
+        self, title_font, body_font, *, hover_sfx, click_sfx, obtained_books,
+        cleared_rooms, level_room_ids,
+    ):
         self.title_font = title_font
         self.body_font = body_font
         self.name = None
+        self.obtained_books = obtained_books
+        self.cleared_rooms = cleared_rooms
+        self.level_room_ids = level_room_ids
+        self.signed_in_learner_id = None
         self.hover_sfx = hover_sfx
         self.click_sfx = click_sfx
         self.hovered_button = None
@@ -47,7 +54,10 @@ class MenuPanel:
     def open(self, name):
         self.name = name
         self.field_labels = self.FORM_FIELDS.get(name, ())
-        if self.field_labels:
+        self.message = ''
+        if name == 'New Game':
+            self.submit_button.center = (self.rect.centerx, self.rect.centery + 40)
+        elif self.field_labels:
             self.fields = [
                 pygame.Rect(self.rect.left + 36, self.rect.top + 111 + index * 69, 568, 36)
                 for index in range(len(self.field_labels))
@@ -56,7 +66,6 @@ class MenuPanel:
             self.submit_button.midtop = (self.rect.centerx, self.rect.top + submit_offset)
             self.values = [''] * len(self.fields)
             self.focus = 0
-            self.message = ''
             pygame.key.start_text_input()
 
     def close(self):
@@ -74,6 +83,10 @@ class MenuPanel:
         elif event.type == pygame.MOUSEBUTTONUP and event.button == 1:
             if self.close_button.collidepoint(event.pos):
                 self.close()
+
+            elif self.name == 'New Game' and self.submit_button.collidepoint(event.pos):
+                self.click_sfx.play()
+                return 'confirm_new_game'
     
             elif self.field_labels:
                 if self.submit_button.collidepoint(event.pos):
@@ -190,6 +203,11 @@ class MenuPanel:
             self.draw_form(screen)
         elif self.name == 'Start':
             self.draw_start(screen)
+        elif self.name == 'New Game':
+            text = self.message or 'Reset your progress and start over?'
+            label = self.body_font.render(text, True, COLORS['puzzle_text'])
+            screen.blit(label, label.get_rect(center=self.rect.center))
+            self.draw_button(screen, self.submit_button, 'Reset and Start')
         else:
             self.draw_progress(screen)
 
@@ -242,7 +260,22 @@ class MenuPanel:
             track = pygame.Rect(left + 126, y - 7, 300, 14)
             pygame.draw.rect(screen, '#D5A46F', track, border_radius=7)
             pygame.draw.rect(screen, '#90633C', track, width=1, border_radius=7)
-            state = self.body_font.render('0%' if level == 1 else 'Locked', True, COLORS['puzzle_text'])
+            text = 'Locked'
+            if level in self.obtained_books or level == 1 or level - 1 in self.obtained_books:
+                progress = 0.0
+                room_ids = self.level_room_ids.get(level)
+                if level in self.obtained_books:
+                    progress = 1.0
+                elif room_ids:
+                    cleared = room_ids.intersection(self.cleared_rooms.get(level, ()))
+                    progress = len(cleared) / len(room_ids)
+
+                fill = track.inflate(-4, -4)
+                fill.width = round(fill.width * progress)
+                if fill.width > 0:
+                    pygame.draw.rect(screen, '#65A449', fill, border_radius=5)
+                text = f'{progress:.0%}'
+            state = self.body_font.render(text, True, COLORS['puzzle_text'])
             screen.blit(state, state.get_rect(midright=(self.rect.right - 36, y)))
 
 class PauseMenu:
