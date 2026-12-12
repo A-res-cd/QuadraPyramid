@@ -24,7 +24,7 @@ class Player(pygame.sprite.Sprite):
         self.facing = 0
         self.max_health = 3
         self.health = self.max_health
-        self.speed = 2000
+        self.speed = 200
         self.direction = pygame.math.Vector2()
 
         idle_columns = 4
