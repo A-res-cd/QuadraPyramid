@@ -1,0 +1,32 @@
+[
+  {
+    "question": "Factor x² + 7x + 12",
+    "choices": ["(x+3)(x+4)", "(x+2)(x+6)", "(x+1)(x+12)"],
+    "correct": "A",
+    "feedback": "Correct! 3 + 4 = 7 and 3 × 4 = 12"
+  },
+  {
+    "question": "Factor x² + 8x + 15",
+    "choices": ["(x+1)(x+15)", "(x+3)(x+5)", "(x−3)(x−5)"],
+    "correct": "B",
+    "feedback": "Correct! 3 + 5 = 8 and 3 × 5 = 15"
+  },
+  {
+    "question": "Factor x² − x − 12",
+    "choices": ["(x−3)(x+4)", "(x+2)(x−6)", "(x+3)(x−4)"],
+    "correct": "C",
+    "feedback": "Correct! 3 + (−4) = −1 and 3 × (−4) = −12"
+  },
+  {
+    "question": "Factor x² − 6x + 8",
+    "choices": ["(x+2)(x+4)", "(x−2)(x−4)", "(x−1)(x−8)"],
+    "correct": "B",
+    "feedback": "Correct! −2 + (−4) = −6 and (−2) × (−4) = 8"
+  },
+  {
+    "question": "Factor x² + 2x − 15",
+    "choices": ["(x+5)(x−3)", "(x−5)(x+3)", "(x+1)(x−15)"],
+    "correct": "A",
+    "feedback": "Correct! 5 + (−3) = 2 and 5 × (−3) = −15"
+  }
+]

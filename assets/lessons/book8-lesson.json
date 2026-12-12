@@ -1,12 +1,24 @@
 {
   "spreads": [
     {
-      "left": "Level 8: Lesson overview\n\nThis is a sample page. Add the topic and a short introduction here.\n\nWhat should the reader know by the end?",
-      "right": "Key ideas\n\nAdd the important terms here. Give each term a short explanation and a simple example."
+      "left": "Final application\n\nThe courtyard is w meters wide and w + 3 meters long. It needs at least 40 m² of area.\n\nWhat is the smallest width you can build?",
+      "right": "Build the inequality\n\nArea = width × length\nA = w(w + 3)\nw(w + 3) >= 40\n\n“At least” includes 40 and every larger area.\n\nThe width must be positive, so w > 0. This also makes the length positive."
     },
     {
-      "left": "Worked example\n\nPut an example here. Walk through it one step at a time so the reader can follow along.",
-      "right": "Quick check\n\nAdd a practice question here.\n\nFinish with a short recap of the lesson."
+      "left": "Find the boundaries\n\nw(w + 3) >= 40\nw² + 3w >= 40\nw² + 3w − 40 >= 0\n(w+8)(w−5) >= 0\n\nExpand, subtract 40 from both sides, then factor. The product is zero at −8 and 5.",
+      "right": "Test the intervals\n\nAt w = −9\n(−1)(−14) = 14\n\nAt w = 0\n(8)(−5) = −40\n\nAt w = 6\n(14)(1) = 14\n\nKeep w <= −8 or w >= 5. The roots count too."
+    },
+    {
+      "left": "Use the real meaning\n\nA negative width cannot be built. Keep only w >= 5 meters.\n\nAt w = 5, the length is 8 and the area is 40.\nAt w = 4, the area is 28, which is too small.",
+      "right": "Spot the mistake\n\nGiving just w = 5 misses the larger widths. Giving w <= −8 ignores the physical domain, the set of widths the story allows."
+    },
+    {
+      "left": "Try it\n\nA smaller room is w meters wide and w + 2 meters long. Its area must be at least 24 square meters.\n\nFind all possible widths.",
+      "right": "Check your setup\n\nTranslate “at least” into a sign. Write the area as a product and move 24 to the left before factoring.\n\nKeep widths above zero."
+    },
+    {
+      "left": "Practice answer\n\nw(w + 2) >= 24\nw² + 2w − 24 >= 0\n(w+6)(w−4) >= 0\nw − 4 >= 0\nw >= 4\n\nFor w > 0, w + 6 is positive. Dividing by it keeps the sign direction.",
+      "right": "Check the width\n\nThe answer is w >= 4 meters. At w = 4, area = 4 × 6 = 24. At w = 3, area = 3 × 5 = 15, so it fails.\n\nThe other zero, −6, is outside the physical domain."
     }
   ]
 }

@@ -1,12 +1,20 @@
 {
   "spreads": [
     {
-      "left": "Level 3: Lesson overview\n\nThis is a sample page. Add the topic and a short introduction here.\n\nWhat should the reader know by the end?",
-      "right": "Key ideas\n\nAdd the important terms here. Give each term a short explanation and a simple example."
+      "left": "Inequality rules\n\nA passage marker says the water level must be below 4. Does exactly 4 count? An inequality describes a range of allowed values.",
+      "right": "Read the signs\n\nx < 4    Below 4\nx > 4    Above 4\nx <= 4   4 or below\nx >= 4   4 or above\n\n<= means less than or equal to.\n>= means greater than or equal to."
     },
     {
-      "left": "Worked example\n\nPut an example here. Walk through it one step at a time so the reader can follow along.",
-      "right": "Quick check\n\nAdd a practice question here.\n\nFinish with a short recap of the lesson."
+      "left": "Mark the boundary\n\nx < 4\n←======○------→\n       4\n\nx >= 4\n←------●======→\n       4\n\nThe thick part is the solution. An open circle excludes 4. A filled circle includes 4.",
+      "right": "Divide by a negative\n\n−2x > 6\nx < 6 ÷ (−2)\nx < −3\n\nDivide both sides by −2 and reverse the sign. A negative multiplier reverses order. For example, −2 < −1, but multiplying by −2 gives 4 > 2."
+    },
+    {
+      "left": "Spot the mistake\n\nKeeping > would give x > −3. That includes x = 0, but 0 > 6 is false.\n\nCheck x = −4 instead. Then −2x = 8, which is greater than 6.",
+      "right": "Try it\n\nSolve −3x <= 12.\n\nDraw a number line. Decide which way to shade and whether the endpoint is open or filled."
+    },
+    {
+      "left": "Practice answer\n\n−3x <= 12\nx >= 12 ÷ (−3)\nx >= −4\n\nDividing by −3 reverses the direction. Equality still counts.",
+      "right": "Check your number line\n\n←------●======→\n      −4\n\nShade right with a filled dot. At −4, −3x = 12, so the endpoint belongs. At −5, −3x = 15, so it lies outside."
     }
   ]
 }

@@ -1,12 +1,20 @@
 {
   "spreads": [
     {
-      "left": "Level 5: Lesson overview\n\nThis is a sample page. Add the topic and a short introduction here.\n\nWhat should the reader know by the end?",
-      "right": "Key ideas\n\nAdd the important terms here. Give each term a short explanation and a simple example."
+      "left": "Reading a parabola\n\nA carved curve touches the floor of a graph and turns back up. Does a curve have to cross the axis when it touches it?",
+      "right": "Match height to sign\n\nA parabola is the curve made by graphing a quadratic. Its height y is the value at x.\n\ny > 0   Above\ny = 0   On the axis\ny < 0   Below\n\nCompare the height to the x-axis."
     },
     {
-      "left": "Worked example\n\nPut an example here. Walk through it one step at a time so the reader can follow along.",
-      "right": "Quick check\n\nAdd a practice question here.\n\nFinish with a short recap of the lesson."
+      "left": "Check three heights\n\nLet y = (x − 2)².\n\nAt x = 1\ny = (−1)²\ny = 1\n\nAt x = 2\ny = 0²\ny = 0\n\nAt x = 3\ny = 1²\ny = 1",
+      "right": "Read the whole curve\n\nSolve (x − 2)² > 0.\n\nA square is positive unless its base is zero. Here the base is zero only at x = 2.\n\nThe curve is above the axis everywhere else.\n\nAll real x except 2."
+    },
+    {
+      "left": "A repeated root\n\n(x−2)²=(x−2)(x−2)\n\nThe same factor occurs twice, so 2 is a repeated root.\n\nA common mistake is to expect a crossing there. Check both sides. At x = 1 and x = 3, the curve is above the axis.",
+      "right": "Try it\n\nSolve (x+1)² <= 0.\n\nWhere does the parabola touch the axis? Is any part below it? Decide which x values count."
+    },
+    {
+      "left": "Practice answer\n\nA square is never below zero. Equality is allowed, so find where the base is zero.\n\nx + 1 = 0\nx = −1\n\nOnly x = −1 works.",
+      "right": "Check the touch point\n\nAt x = −1\ny = (−1 + 1)²\ny = 0\n\nAt x = 0 or x = −2, y = 1. The curve stays above the axis on both sides."
     }
   ]
 }

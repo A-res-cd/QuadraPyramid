@@ -1,0 +1,38 @@
+[
+  {
+    "question": "Which term is quadratic?",
+    "expression": "3x² + 4x − 5 > 0",
+    "choices": ["3x²", "4x"],
+    "correct": "A"
+  },
+  {
+    "question": "Which value satisfies the inequality?",
+    "expression": "x > 2",
+    "choices": ["2", "3"],
+    "correct": "B"
+  },
+  {
+    "question": "Which inequality includes 4?",
+    "expression": "Test x = 4.",
+    "choices": ["x <= 4", "x < 4"],
+    "correct": "A"
+  },
+  {
+    "question": "Which value makes this true?",
+    "expression": "−2x > 6",
+    "choices": ["−2", "−4"],
+    "correct": "B"
+  },
+  {
+    "question": "Which value is outside this interval?",
+    "expression": "−1 <= x <= 3",
+    "choices": ["4", "−1"],
+    "correct": "A"
+  },
+  {
+    "question": "Which value works?",
+    "expression": "3x + 1 >= 7",
+    "choices": ["1", "2"],
+    "correct": "B"
+  }
+]

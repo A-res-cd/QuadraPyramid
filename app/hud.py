@@ -34,11 +34,14 @@ class HUD:
             or scene_manager.pending_scene is not None
             or scene_manager.fade_alpha > 0
             or getattr(reward, "showing_reward", False)
+            or getattr(scene, "dialogue_active", False)
+            or getattr(scene, "blocks_hud", False)
         ):
             return
 
         mouse_pos = pygame.mouse.get_pos()
         seconds = pygame.time.get_ticks() / 1000
+        debug_collision = getattr(scene, "debug_collision", False)
 
         for image, rect in ((self.gear, self.gear_rect), (self.book, self.book_rect)):
             offset_x = 0
@@ -46,6 +49,8 @@ class HUD:
                 offset_x = round(3 * sin(seconds * tau * 7))
 
             screen.blit(image, rect.move(offset_x, 0))
+            if debug_collision:
+                pygame.draw.rect(screen, "magenta", rect, 2)
             
         player = scene.player
         # screen.blit(self.gear, self.gear_rect)
@@ -59,4 +64,7 @@ class HUD:
         for index in range(player.max_health):
             heart = self.heart_full if index < player.health else self.heart_empty
             x = start_x + index * (heart_width + gap)
-            screen.blit(heart, (x, 36))
+            rect = heart.get_rect(topleft=(x, 36))
+            screen.blit(heart, rect)
+            if debug_collision:
+                pygame.draw.rect(screen, "white", rect, 2)

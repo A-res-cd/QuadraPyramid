@@ -1,0 +1,62 @@
+{
+  "start_room": "entrance",
+  "rooms": {
+    "entrance": {
+      "background": "background/level8_bg.png",
+      "spawn": [96, 662],
+      "exits": {
+        "left": {
+          "level": 7,
+          "room": "burial",
+          "spawn": [1190, 710]
+        },
+        "right": {
+          "room": "minigame",
+          "spawn": [96, 585]
+        }
+      }
+    },
+    "minigame": {
+      "background": "background/ancient_mechanism_bg.png",
+      "spawn": [96, 585],
+      "floor_y": 585,
+      "platform_positions": {
+        "step-platform": [[317, 523], [379, 470], [597, 413], [824, 505]],
+        "plate-platform": [[437, 431], [701, 431]]
+      },
+      "plate_positions": [[276, 585], [516, 431], [780, 431], [972, 585]],
+      "circuits": [
+        [[276, 553], [276, 373], [589, 373], [589, 300], [636, 300]],
+        [[516, 402], [516, 228], [636, 228], [636, 300]],
+        [[780, 402], [780, 253], [685, 253], [685, 300], [636, 300]],
+        [[972, 553], [972, 396], [732, 396], [732, 325], [636, 325], [636, 300]]
+      ],
+      "relay": [636, 300],
+      "gate_circuit": [[636, 300], [900, 300], [900, 348], [1180, 348], [1180, 405]],
+      "gate": [1180, 585],
+      "exit_x": 1250,
+      "exits": {
+        "left": {
+          "room": "entrance",
+          "spawn": [1190, 662]
+        },
+        "right": {
+          "room": "escape",
+          "spawn": [96, 597]
+        }
+      }
+    },
+    "escape": {
+      "background": "background/pyramid_escape_bg.png",
+      "spawn": [96, 597],
+      "floor_y": 597,
+      "escape_x": 4720,
+      "exits": {
+        "left": {
+          "room": "minigame",
+          "spawn": [1160, 585]
+        }
+      }
+    }
+  }
+}

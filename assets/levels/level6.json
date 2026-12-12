@@ -1,0 +1,72 @@
+{
+  "start_room": "entrance",
+  "rooms": {
+    "entrance": {
+      "background": "background/level6_bg.png",
+      "spawn": [96, 662],
+      "exits": {
+        "left": {
+          "level": 5,
+          "room": "burial",
+          "spawn": [1190, 710]
+        },
+        "right": {
+          "room": "minigame",
+          "spawn": [96, 560]
+        }
+      }
+    },
+    "minigame": {
+      "background": "background/relic_run_bg.png",
+      "spawn": [96, 560],
+      "lava_y": 646,
+      "platform_positions": {
+        "entrance-bank": [[0, 560]],
+        "stone-platform": [[450, 488], [668, 508], [1116, 482], [1560, 498], [1778, 522], [1998, 482], [2220, 526], [2664, 490]],
+        "moving-platform": [[236, 532], [900, 540], [1344, 532], [2450, 542], [2876, 534]],
+        "reward-landing": [[2984, 512]]
+      },
+      "relic_positions": {
+        "eye": [544, 434],
+        "wing": [1206, 426],
+        "ankh": [2088, 426],
+        "papyrus": [2754, 436]
+      },
+      "spike_positions": [[822, 508], [1718, 498], [2380, 526]],
+      "mace_pivots": [[394, 170], [914, 170], [1272, 170], [1802, 170], [2156, 170], [2680, 170], [2816, 170]],
+      "chest": [3044, 512],
+      "door": [3140, 512],
+      "exits": {
+        "left": {
+          "room": "entrance",
+          "spawn": [1190, 662]
+        },
+        "right": {
+          "room": "burial",
+          "spawn": [96, 710]
+        }
+      }
+    },
+    "burial": {
+      "background": "background/burial_chamber_bg.png",
+      "spawn": [96, 710],
+      "before_reward_dialogue": [
+        "The Level 6 lesson is in this chest."
+      ],
+      "after_reward_dialogue": [
+        "You found the Level 6 lesson. You can read it from your inventory."
+      ],
+      "exits": {
+        "left": {
+          "room": "minigame",
+          "spawn": [3140, 512]
+        },
+        "right": {
+          "level": 7,
+          "room": "entrance",
+          "spawn": [96, 662]
+        }
+      }
+    }
+  }
+}

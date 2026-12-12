@@ -1,20 +1,33 @@
 from menu_panels import MenuPanel, draw_menu_button
 from settings import COLORS, WINDOW_HEIGHT, WINDOW_WIDTH, pygame
 from item import Item
+from minigames import PlatformMinigame, draw_puzzle_label
+from support import load_image
 
 class SceneManager:
     FADE_SECONDS = 0.25  # Duration of each half of the transition.
 
-    def __init__(self, scene):
-        self.active_scene = scene
+    def __init__(self, scene, *, room_ambience=None):
+        self.room_ambience = room_ambience
         # Reuse one black overlay for fade-out and fade-in.
         self.fade_overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT))
         self.fade_overlay.fill('black')
         self.fade_alpha = 0.0
         self.pending_scene = None
+        self.switch(scene)
 
     def switch(self, new_scene):
         self.active_scene = new_scene
+        if self.room_ambience is None:
+            return
+        if getattr(new_scene, "room_id", None) is None or getattr(new_scene, "escaped", False):
+            self.stop_room_ambience()
+        elif not self.room_ambience.get_num_channels():
+            self.room_ambience.play(loops=-1)
+
+    def stop_room_ambience(self):
+        if self.room_ambience is not None:
+            self.room_ambience.stop()
 
     def fade_to(self, create_scene):
         # Wait until the screen is black to create and enter the next scene.
@@ -216,6 +229,10 @@ class MainMenuScene:
                 if pressed is None or pressed != self.button_at(event.pos):
                     continue
 
+                if pressed in ('Start', 'Continue'):
+                    self.on_start(pressed)
+                    return
+
                 self.click_sfx.play()
 
                 if pressed == "Log Out":
@@ -227,10 +244,6 @@ class MainMenuScene:
                     self.panel.signed_in_learner_id = None
                     self.hovered_button = None
                     self.visible_buttons = ("Sign In", "Sign Up")
-                    return
-
-                if pressed in ('Start', 'Continue'):
-                    self.on_start(pressed)
                     return
 
                 self.panel.open("Sign In" if pressed == "Back to Sign In" else pressed)
@@ -291,22 +304,138 @@ class MainMenuScene:
         if self.panel.name is not None:
             self.panel.draw(screen)
 
-class SceneLevel1:
-    def __init__(self, font, background, player, cage, on_exit=None, *, dialogue=None, cage_unlock_sfx=None):
-        sx = WINDOW_WIDTH / background.get_width()
-        sy = WINDOW_HEIGHT / background.get_height()
+class SceneEntrance:
+    def __init__(self, background, player, *, floor_y=662, on_exit=None, on_back=None, dialogue=None):
+        self.player = player
+        self.on_exit = on_exit
+        self.on_back = on_back
+        self.dialogue = dialogue
 
+        self.background = pygame.transform.smoothscale(
+            background, (WINDOW_WIDTH, WINDOW_HEIGHT)
+        )
+
+        feet_height = player.hitbox.height
+        half_hitbox = player.hitbox.width / 2
+        left = -half_hitbox if on_back is not None else 0
+        right = WINDOW_WIDTH + (half_hitbox if on_exit is not None else 0)
+        self.floor = pygame.FRect(
+            left,
+            floor_y - feet_height,
+            right - left,
+            feet_height,
+        )
+
+    @property
+    def dialogue_active(self):
+        return self.dialogue is not None and self.dialogue.active
+
+    def handle_events(self, events):
+        if self.dialogue_active:
+            self.dialogue.handle_events(events)
+
+    def update(self, dt):
+        if self.dialogue_active:
+            self.dialogue.update(dt)
+            return
+        self.player.update(dt, floor=self.floor)
+
+        if (
+            self.on_exit is not None
+            and self.player.direction.x > 0
+            and self.player.hitbox.centerx >= WINDOW_WIDTH
+        ):
+            self.on_exit()
+        elif (
+            self.on_back is not None
+            and self.player.direction.x < 0
+            and self.player.hitbox.centerx <= 0
+        ):
+            self.on_back()
+
+    def draw(self, screen):
+        screen.blit(self.background, (0, 0))
+        screen.blit(self.player.image, self.player.rect)
+        if self.dialogue_active:
+            self.dialogue.draw(screen)
+
+class ScenePyramidEscape(PlatformMinigame):
+    def __init__(
+        self, background, player, room_data, font, title_font, *,
+        on_back, on_escape, on_menu, escaped=False,
+    ):
+        light = load_image("props", "ancient-mechanism", "escape-light-overlay.png")
+        background.blit(light, (0, 0))
+        floor = pygame.FRect(0, room_data["floor_y"], background.get_width(), 1)
+        super().__init__(
+            background, player, room_data["spawn"], (floor,),
+            jump_height=64, speed=820, player_scale=0.6,
+        )
+        self.escape_x = room_data["escape_x"]
+        self.on_back = on_back
+        self.on_escape = on_escape
+        self.on_menu = on_menu
+        self.escaped = escaped
+        self.walk_hint = font.render("Follow the corridor toward daylight.", True, "#FFE1A6")
+        self.ending_title = title_font.render("Pyramid escaped!", True, "#FFE1A6")
+        self.menu_hint = font.render("Press Enter for the main menu.", True, "#FFE1A6")
+
+    def handle_events(self, events):
+        if not self.escaped:
+            super().handle_events(events)
+        elif any(event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN for event in events):
+            self.on_menu()
+
+    def update(self, dt):
+        if self.escaped:
+            return
+        super().update(min(dt, 1 / 30))
+        feet = self.player.hitbox
+        if self.ground is not None:
+            self.checkpoint_position = feet.midbottom
+            if feet.centerx >= self.escape_x:
+                self.escaped = True
+                self.player.direction.update(0, 0)
+                self.player.animate(0)
+                self.on_escape()
+                return
+        if self.on_back is not None and feet.left <= 0 and self.player.direction.x < 0:
+            self.on_back()
+
+    def draw(self, screen):
+        screen.blit(self.background, (-self.camera_x, 0))
+        self.draw_player(screen)
+        if self.escaped:
+            draw_puzzle_label(screen, self.ending_title, (WINDOW_WIDTH // 2, 70))
+            draw_puzzle_label(screen, self.menu_hint, (WINDOW_WIDTH // 2, 675))
+        else:
+            draw_puzzle_label(screen, self.walk_hint, (WINDOW_WIDTH // 2, 675))
+
+
+class SceneLevel1:
+    def __init__(self, room_data, player, cage, on_exit=None, *, dialogue=None, cage_unlock_sfx=None):
         self.player = player
         self.on_exit = on_exit
         self.dialogue = dialogue
+        self.cage_unlock_sfx = cage_unlock_sfx
 
-        self.background = pygame.transform.smoothscale(background.convert(), (WINDOW_WIDTH, WINDOW_HEIGHT))
-        self.cage = pygame.transform.smoothscale(cage.convert_alpha(), (round(cage.get_width() * sx - 100), round(cage.get_height() * sy - 100)))
+        background = load_image(room_data["background"])
+        sx = WINDOW_WIDTH / background.get_width()
+        sy = WINDOW_HEIGHT / background.get_height()
 
-        self.cage_rect = self.cage.get_frect(topleft=(round(127 * sx + 100), round(300 * sy + 100)))
-        # pygame.draw.rect(self.background, (255, 0, 0), self.cage_rect, 2)  # Debugging: Draw a red rectangle around the cage
+        self.background = pygame.transform.smoothscale(
+            background.convert(), (WINDOW_WIDTH, WINDOW_HEIGHT)
+        )
 
-        # Give the feet room to reach the right screen edge before clamping.
+        cage_size = (
+            round(cage.get_width() * sx - 100),
+            round(cage.get_height() * sy - 100)
+        )
+        self.cage = pygame.transform.smoothscale(cage.convert_alpha(), cage_size)
+        self.cage_rect = self.cage.get_frect(
+            topleft=(round(127 * sx + 100), round(300 * sy + 100))
+        )
+
         half = player.hitbox.width / 2
         self.floor = pygame.FRect(-half, 642, WINDOW_WIDTH + 2 * half, 70)
 
@@ -324,30 +453,27 @@ class SceneLevel1:
         self.spawn_point = (self.cage_floor.centerx, self.cage_floor.bottom - 2)
         self.intro_delay = 3.0 if self.dialogue is not None else None
 
-        self.cage_unlock_sfx = cage_unlock_sfx
+    @property
+    def dialogue_active(self):
+        return self.intro_delay is None and self.dialogue is not None and self.dialogue.active
 
     def handle_events(self, events):
-        if self.dialogue is not None and self.dialogue.active:
+        if self.dialogue_active:
             self.dialogue.handle_events(events)
+
             if self.cage_locked and not self.dialogue.active:
                 self.cage_locked = False
+
                 if self.cage_unlock_sfx is not None:
                     self.cage_unlock_sfx.play()
 
     def update(self, dt):
-
         if self.intro_delay is not None:
             self.intro_delay -= dt
-
             self.player.update(dt, floor=self.cage_floor)
 
             if self.intro_delay <= 0:
                 self.intro_delay = None
-                self.dialogue.open("Karis", (
-                    (0, "Hey! I'm Karis. Looks like you're locked in."),
-                    (1, "Here's the silver key. I'll open the cage for you. "
-                        "Head right once you're free."),
-                ))
 
             return
     
@@ -358,7 +484,7 @@ class SceneLevel1:
             return
 
         self.player.update(dt, floor=self.floor)
-        # Walking off the right side leads to the Burial Room.
+
         if (self.on_exit is not None
                 and self.player.hitbox.centerx >= WINDOW_WIDTH
                 and self.player.direction.x > 0):
@@ -372,29 +498,41 @@ class SceneLevel1:
             # pygame.draw.rect(screen, "red", self.cage_floor, 2)
 
         # pygame.draw.rect(screen, "lime", self.floor, 2)
-        # pygame.draw.rect(screen, "yellow", self.player.hitbox, 2)
-        if self.dialogue is not None:
+        pygame.draw.rect(screen, "yellow", self.player.hitbox, 2)
+        if self.dialogue_active:
             self.dialogue.draw(screen)
 
-class SceneLevel2:
-    def __init__(self, font, background, player, on_exit=None, *, dialogue=None):
-        self.background
-        pass
+class SceneLevel2(SceneEntrance):
+    def __init__(self, room_data, player, on_exit=None, *, dialogue=None):
+        super().__init__(
+            load_image(room_data["background"]),
+            player,
+            on_exit=(lambda: on_exit("right")) if on_exit is not None else None,
+            on_back=(lambda: on_exit("left")) if on_exit is not None else None,
+            dialogue=dialogue,
+        )
+        half = player.hitbox.width / 2
+        self.floor = pygame.FRect(-half, 642, WINDOW_WIDTH + 2 * half, 70)
 
 class SceneBurialRoom:
     def __init__(
         self, font, background, player, chest, entry_side, on_exit, *,
         reward, level_number, obtained_books, on_book_collected, chest_open_sfx, reward_sfx,
+        on_right_exit=None, dialogue=None, before_reward=(), after_reward=(),
+        chest_position=None, extra_rewards=(),
     ):
         self.background = pygame.transform.smoothscale(background.convert(), (WINDOW_WIDTH, WINDOW_HEIGHT))
 
         self.player = player
         self.entry_side = entry_side
         self.on_exit = on_exit
-        self.reward = reward
+        self.on_right_exit = on_right_exit
+        self.dialogue = dialogue
         self.level_number = level_number
         self.obtained_books = obtained_books
-        self.reward_acquired = level_number in obtained_books
+        self.rewards = {level_number: reward}
+        self.after_rewards = {level_number: after_reward}
+        self.active_book = None
         self.on_book_collected = on_book_collected
         self.chest_open_sfx = chest_open_sfx
         self.reward_sfx = reward_sfx
@@ -402,8 +540,6 @@ class SceneBurialRoom:
         self.reward_overlay = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
         self.reward_overlay.fill((12, 9, 14, 235))
 
-        name = reward.name.replace("_", " ").title()
-        self.reward_title = font.render(f"{name} aquired", True, "#FFD080")
         self.reward_prompt = pygame.font.Font(None, 26).render(
             "Press E or Esc to close", True, "white"
         )
@@ -417,53 +553,107 @@ class SceneBurialRoom:
             self.spawn_point = (WINDOW_WIDTH - 96, 710)
             left, right = 20, WINDOW_WIDTH + half_hitbox
 
+        if self.on_right_exit is not None:
+            right = WINDOW_WIDTH + half_hitbox
+
         self.floor = pygame.FRect(left, 680, right - left, 36)
-        self.chest = Item("chest", (WINDOW_WIDTH // 2, 680), cols=6, sheet=chest)
+        if chest_position is None:
+            chest_position = (WINDOW_WIDTH // 2, 680)
+        self.chest = Item("chest", chest_position, cols=6, sheet=chest)
+        self.chests = {level_number: self.chest}
+        for book, extra_reward, position, after in extra_rewards:
+            self.rewards[book] = extra_reward
+            self.chests[book] = Item("chest", position, cols=6, sheet=chest)
+            self.after_rewards[book] = after
 
-        if self.reward_acquired:
-            self.chest.opened = True
-            animation = self.chest.animation
-            animation.current_frame_index = len(animation.frames) - 1
-            self.chest.image = animation.get_current_frame()
+        for book, chest_item in self.chests.items():
+            if book in obtained_books:
+                chest_item.opened = True
+                animation = chest_item.animation
+                animation.current_frame_index = len(animation.frames) - 1
+                chest_item.image = animation.get_current_frame()
 
-        self.interact_prompt = font.render("Press E to interact", True, "white")
+        self.reward_titles = {}
+        self.interact_prompts = {}
+        for book, item in self.rewards.items():
+            name = f"Book {book}" if extra_rewards else item.name.replace("_", " ").title()
+            prompt = f"Press E to collect {name}" if extra_rewards else "Press E to interact"
+            self.reward_titles[book] = font.render(f"{name} acquired", True, "#FFD080")
+            self.interact_prompts[book] = font.render(prompt, True, "white")
+        exit_hint = "Collect both lesson books to continue" if extra_rewards else "Collect the lesson book to continue"
+        self.locked_exit_prompt = font.render(exit_hint, True, "white")
+
+        if self.dialogue is not None and before_reward and not self.reward_acquired:
+            self.dialogue.open("Karis", before_reward)
+
+    @property
+    def dialogue_active(self):
+        return self.dialogue is not None and self.dialogue.active
+
+    @property
+    def reward(self):
+        return self.rewards[self.active_book if self.active_book is not None else self.level_number]
+
+    @property
+    def reward_acquired(self):
+        return self.rewards.keys() <= self.obtained_books
+
+    def nearby_book(self):
+        return next(
+            (
+                book for book, chest in self.chests.items()
+                if not chest.opened and self.player.hitbox.colliderect(chest.interaction_rect)
+            ),
+            None,
+        )
 
     def handle_events(self, events):
-        if self.reward.showing_reward:
-            for event in events:
-                self.reward.handle_reward_event(event)
-                if not self.reward.showing_reward:
-                    break
+        if self.dialogue_active:
+            self.dialogue.handle_events(events)
             return
 
-        if self.chest.opened:
+        if self.active_book is not None:
+            if self.reward.showing_reward:
+                for event in events:
+                    self.reward.handle_reward_event(event)
+                    if not self.reward.showing_reward:
+                        after = self.after_rewards[self.active_book]
+                        self.active_book = None
+                        if self.dialogue is not None and after:
+                            self.dialogue.open("Karis", after)
+                        break
             return
-        
-        if not self.player.hitbox.colliderect(self.chest.interaction_rect):
+
+        book = self.nearby_book()
+        if book is None:
             return
 
         for event in events:
             if event.type == pygame.KEYDOWN and event.key == pygame.K_e:
-                self.chest.handle_events(event)
-                if self.chest.opened:
-                    self.chest_open_sfx.play()
+                self.chests[book].handle_events(event)
+                self.active_book = book
+                self.chest_open_sfx.play()
                 return
 
     def update(self, dt):
+        if self.dialogue_active:
+            self.dialogue.update(dt)
+            return
+
         if self.reward.showing_reward:
             self.reward.update(dt)
             return
 
-        if self.chest.opened and not self.reward_acquired:
-            animation = self.chest.animation
+        if self.active_book is not None:
+            chest = self.chests[self.active_book]
+            animation = chest.animation
             if animation.current_frame_index < len(animation.frames) - 1:
-                self.chest.update(dt)
+                chest.update(dt)
             else:
-                self.reward_acquired = True
-                self.on_book_collected(self.level_number)
+                self.on_book_collected(self.active_book)
                 self.reward.show_reward()
                 self.reward_sfx.play()
-                print(f"Reward acquired: {self.reward.name}")
+                print(f"Reward acquired: Book {self.active_book}")
             return
 
         self.player.update(dt, floor=self.floor)
@@ -472,27 +662,47 @@ class SceneBurialRoom:
 
         if self.entry_side == "left" and x <= 0 and dx < 0:
             self.on_exit()
-        elif self.entry_side == "right" and x >= WINDOW_WIDTH and dx > 0:
-            self.on_exit()
+        elif x >= WINDOW_WIDTH and dx > 0:
+            if self.on_right_exit is not None:
+                if self.reward_acquired:
+                    self.on_right_exit()
+            elif self.entry_side == "right":
+                self.on_exit()
 
 
     def draw(self, screen):
         screen.blit(self.background, (0, 0))
-        screen.blit(self.chest.image, self.chest.rect)
-        # pygame.draw.rect(screen, "yellow", self.chest.interaction_rect, 3)
+        for chest in self.chests.values():
+            screen.blit(chest.image, chest.rect)
         screen.blit(self.player.image, self.player.rect)
+        pygame.draw.rect(screen, "yellow", self.player.hitbox, 2)
 
-        if not self.chest.opened and self.player.hitbox.colliderect(self.chest.interaction_rect):
-            prompt_rect = self.interact_prompt.get_rect(midbottom=(self.chest.rect.centerx, self.chest.rect.top - 12))
-            screen.blit(self.interact_prompt, prompt_rect)
+        if self.dialogue_active:
+            self.dialogue.draw(screen)
+            return
+
+        if self.on_right_exit is not None and not self.reward_acquired:
+            if self.player.hitbox.centerx >= WINDOW_WIDTH - 180:
+                prompt_rect = self.locked_exit_prompt.get_rect(
+                    bottomright=(WINDOW_WIDTH - 32, 610)
+                )
+                screen.blit(self.locked_exit_prompt, prompt_rect)
+
+        book = self.nearby_book()
+        if book is not None and self.active_book is None:
+            chest_rect = self.chests[book].rect
+            prompt = self.interact_prompts[book]
+            prompt_rect = prompt.get_rect(midbottom=(chest_rect.centerx, chest_rect.top - 12))
+            screen.blit(prompt, prompt_rect)
 
         if self.reward.showing_reward:
             screen.blit(self.reward_overlay, (0, 0))
             x, y = screen.get_rect().center
 
-            title_rect = self.reward_title.get_rect(center=(x, y - 160))
+            title = self.reward_titles[self.active_book]
+            title_rect = title.get_rect(center=(x, y - 160))
             prompt_rect = self.reward_prompt.get_rect(center=(x, y + 190))
 
-            screen.blit(self.reward_title, title_rect)
+            screen.blit(title, title_rect)
             self.reward.draw_reward(screen)
             screen.blit(self.reward_prompt, prompt_rect)

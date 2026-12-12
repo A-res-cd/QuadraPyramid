@@ -1,0 +1,113 @@
+{
+  "o": {
+    "name": "Eye of Horus",
+    "book": 1,
+    "topic": "Quadratic Expressions",
+    "questions": [
+      {
+        "question": "Which term is quadratic in 3x² − 2x + 5?",
+        "choices": ["−2x", "3x²", "5"],
+        "correct": 2,
+        "hint": "Look for the term where x has an exponent of 2."
+      },
+      {
+        "question": "What is a in 4x² + x − 7?",
+        "choices": ["4", "1", "−7"],
+        "correct": 1,
+        "hint": "In ax² + bx + c, a multiplies x²."
+      },
+      {
+        "question": "What is b in 5x² − 3x + 8?",
+        "choices": ["5", "3", "−3"],
+        "correct": 3,
+        "hint": "Find the number multiplying x. Keep its sign."
+      },
+      {
+        "question": "What is c in −2x² + 6x − 9?",
+        "choices": ["−9", "−2", "6"],
+        "correct": 1,
+        "hint": "The constant term has no x."
+      },
+      {
+        "question": "Which expression is quadratic?",
+        "choices": ["7x − 1", "2x² − 1", "x³ + x"],
+        "correct": 2,
+        "hint": "A quadratic's highest power of x is 2."
+      }
+    ]
+  },
+  "a": {
+    "name": "Ankh",
+    "book": 2,
+    "topic": "Factoring and Roots",
+    "questions": [
+      {
+        "question": "Which product equals x² + 5x + 6?",
+        "choices": ["(x + 2)(x + 3)", "(x + 1)(x + 6)", "(x − 2)(x − 3)"],
+        "correct": 1,
+        "hint": "Find two numbers that multiply to 6 and add to 5."
+      },
+      {
+        "question": "Which product equals x² − x − 6?",
+        "choices": ["(x − 2)(x + 3)", "(x − 1)(x + 6)", "(x + 2)(x − 3)"],
+        "correct": 3,
+        "hint": "The two numbers multiply to −6 and add to −1."
+      },
+      {
+        "question": "What are the roots of (x + 4)(x + 5) = 0?",
+        "choices": ["4 and 5", "−4 and −5", "−4 and 5"],
+        "correct": 2,
+        "hint": "Set each factor equal to zero and solve for x."
+      },
+      {
+        "question": "Which pair belongs in the factors of x² − 7x + 12?",
+        "choices": ["3 and 4", "−3 and −4", "−2 and −6"],
+        "correct": 2,
+        "hint": "Look for a product of 12 and a sum of −7."
+      },
+      {
+        "question": "Which product equals x² + 2x − 8?",
+        "choices": ["(x + 4)(x − 2)", "(x − 4)(x + 2)", "(x + 8)(x − 1)"],
+        "correct": 1,
+        "hint": "Expand the two factors. The x terms must combine to +2x."
+      }
+    ]
+  },
+  "s": {
+    "name": "Sun Disk",
+    "book": 4,
+    "topic": "Solving Quadratic Inequalities",
+    "questions": [
+      {
+        "question": "Where is x² − 4 ≤ 0?",
+        "choices": ["x ≤ −2 or x ≥ 2", "−2 < x < 2", "−2 ≤ x ≤ 2"],
+        "correct": 3,
+        "hint": "Test x = 0, then check whether equality includes the endpoints."
+      },
+      {
+        "question": "Where is x² − x − 6 < 0?",
+        "choices": ["−2 < x < 3", "−2 ≤ x ≤ 3", "x < −2 or x > 3"],
+        "correct": 1,
+        "hint": "The roots are −2 and 3. Test x = 0 and check the strict sign."
+      },
+      {
+        "question": "Where is x² − 9 ≥ 0?",
+        "choices": ["−3 ≤ x ≤ 3", "x ≤ −3 or x ≥ 3", "x < −3 or x > 3"],
+        "correct": 2,
+        "hint": "Test x = 4. At either root the expression is zero."
+      },
+      {
+        "question": "Where is (x + 1)(x − 4) > 0?",
+        "choices": ["x ≤ −1 or x ≥ 4", "−1 < x < 4", "x < −1 or x > 4"],
+        "correct": 3,
+        "hint": "Test x = 0 and x = 5. The strict sign excludes the roots."
+      },
+      {
+        "question": "Where is (x + 2)(x − 5) ≤ 0?",
+        "choices": ["−2 ≤ x ≤ 5", "x ≤ −2 or x ≥ 5", "−2 < x < 5"],
+        "correct": 1,
+        "hint": "Test x = 0 between the roots. Decide whether zero counts."
+      }
+    ]
+  }
+}

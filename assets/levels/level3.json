@@ -1,0 +1,88 @@
+{
+  "start_room": "entrance",
+  "rooms": {
+    "entrance": {
+      "background": "background/level3_bg.png",
+      "spawn": [
+        96,
+        662
+      ],
+      "exits": {
+        "left": {
+          "level": 2,
+          "room": "burial",
+          "spawn": [
+            1190,
+            710
+          ]
+        },
+        "right": {
+          "room": "minigame",
+          "spawn": [
+            96,
+            546
+          ]
+        }
+      }
+    },
+    "minigame": {
+      "background": "background/answer_portals_bg.png",
+      "spawn": [
+        96,
+        546
+      ],
+      "floor_y": 546,
+      "ledge": [
+        684,
+        362
+      ],
+      "portal_x": 1002,
+      "exits": {
+        "left": {
+          "room": "entrance",
+          "spawn": [
+            1190,
+            662
+          ]
+        },
+        "right": {
+          "room": "burial",
+          "spawn": [
+            96,
+            710
+          ]
+        }
+      }
+    },
+    "burial": {
+      "background": "background/burial_chamber_bg.png",
+      "spawn": [
+        96,
+        710
+      ],
+      "before_reward_dialogue": [
+        "The Level 3 lesson is in this chest. Open it to collect the book."
+      ],
+      "after_reward_dialogue": [
+        "You found the Level 3 lesson. You can read it anytime from your inventory."
+      ],
+      "exits": {
+        "left": {
+          "room": "minigame",
+          "spawn": [
+            1160,
+            546
+          ]
+        },
+        "right": {
+          "level": 4,
+          "room": "entrance",
+          "spawn": [
+            96,
+            662
+          ]
+        }
+      }
+    }
+  }
+}

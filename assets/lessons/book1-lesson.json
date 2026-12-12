@@ -1,12 +1,20 @@
 {
   "spreads": [
     {
-      "left": "Level 1: Lesson overview\n\nThis is a sample page. Add the topic and a short introduction here.\n\nWhat should the reader know by the end?",
-      "right": "Key ideas\n\nAdd the important terms here. Give each term a short explanation and a simple example."
+      "left": "Quadratic expressions\n\nA scribe carved a rule for a square tile. Which part of the rule tells you that it grows like a square?\n\nLook for x². It means x times x.\n\nTerms are the parts joined by + or −.",
+      "right": "Read the coefficients\n\nax² + bx + c\n\nIn 3x² − 2x + 5:\n3x² is the quadratic term.\n\na = 3\nb = −2\nc = 5\n\na multiplies x².\nb multiplies x.\nc is the constant."
     },
     {
-      "left": "Worked example\n\nPut an example here. Walk through it one step at a time so the reader can follow along.",
-      "right": "Quick check\n\nAdd a practice question here.\n\nFinish with a short recap of the lesson."
+      "left": "Why a cannot be zero\n\nThe highest power of x in a quadratic is 2. If a = 0, the x² term disappears.\n\nThe result is linear if b is nonzero. If b is zero too, only the constant remains.",
+      "right": "Expand two binomials\n\nA binomial has two terms. To multiply two binomials, distribute each term of the first to both terms of the second.\n\nP = (x + 2)(x + 5)\nP = x(x+5) + 2(x+5)\nP = x²+5x+2x+10\nP = x² + 7x + 10"
+    },
+    {
+      "left": "Check a Factor Bridge lever\n\nGetting x² + 10 misses the cross products 5x and 2x. Add them to get 7x.\n\nTo check a proposed pair of factors, expand it. The x², x, and constant terms must all match the target.",
+      "right": "Try it\n\nA tablet shows\n2x² + 5x − 3\n\nIdentify a, b, and c.\n\nExpand (2x−1)(x+3) to check if it matches.\n\nSolve it before turning."
+    },
+    {
+      "left": "Practice answer\n\nThe quadratic term is 2x².\n\na = 2\nb = 5\nc = −3\n\nKeep the minus sign with the constant.",
+      "right": "Check your expansion\n\nP = (2x − 1)(x + 3)\nP = 2x(x+3) − (x+3)\nP = 2x²+6x−x−3\nP = 2x² + 5x − 3\n\nThe result matches all three terms."
     }
   ]
 }

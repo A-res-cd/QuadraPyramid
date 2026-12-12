@@ -1,0 +1,89 @@
+{
+  "start_room": "entrance",
+  "rooms": {
+    "entrance": {
+      "background": "background/level4_bg.png",
+      "spawn": [
+        96,
+        662
+      ],
+      "exits": {
+        "left": {
+          "level": 3,
+          "room": "burial",
+          "spawn": [
+            1190,
+            710
+          ]
+        },
+        "right": {
+          "room": "minigame",
+          "spawn": [
+            96,
+            597
+          ]
+        }
+      }
+    },
+    "minigame": {
+      "background": "background/falling_fireballs_bg.png",
+      "spawn": [
+        96,
+        597
+      ],
+      "strike_positions": [
+        480,
+        1130,
+        1790,
+        2480,
+        3210
+      ],
+      "exits": {
+        "left": {
+          "room": "entrance",
+          "spawn": [
+            1190,
+            662
+          ]
+        },
+        "right": {
+          "room": "burial",
+          "spawn": [
+            96,
+            710
+          ]
+        }
+      }
+    },
+    "burial": {
+      "background": "background/burial_chamber_bg.png",
+      "spawn": [
+        96,
+        710
+      ],
+      "before_reward_dialogue": [
+        "The Level 4 lesson is in this chest."
+      ],
+      "after_reward_dialogue": [
+        "You found the Level 4 lesson. You can read it from your inventory. The passage on the right leads to Level 5."
+      ],
+      "exits": {
+        "left": {
+          "room": "minigame",
+          "spawn": [
+            3530,
+            597
+          ]
+        },
+        "right": {
+          "level": 5,
+          "room": "entrance",
+          "spawn": [
+            96,
+            662
+          ]
+        }
+      }
+    }
+  }
+}

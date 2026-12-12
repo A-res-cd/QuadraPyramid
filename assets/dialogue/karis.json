@@ -1,0 +1,77 @@
+{
+  "1": {
+    "entrance": {
+      "pages": [
+        {"speaker": "???", "portrait": "silhouette", "text": "Hello, traveler. Unfortunately, you’ve stumbled into a trap. That’s how you ended up in this cage."},
+        {"speaker": "???", "portrait": "silhouette", "text": "Easy. I’m here to help. My name is Karis."},
+        {"text": "Here, take this key. It opens the cage. Once you’re free, I’ll help you find a way out of the pyramid."}
+      ]
+    },
+    "minigame": {"id": "lava_crossing", "pages": [
+      {"text": "Whoa, that’s lava! Wait until a moving platform comes close, then jump aboard. Use the stone islands to catch your breath and time the next jump."}
+    ]}
+  },
+  "2": {
+    "entrance": {"pages": [
+      {"text": "We’re one floor above the cage room! This looks like an old service hall. Let’s see where it leads."}
+    ]},
+    "minigame": {"id": "factor_bridge", "pages": [
+      {"text": "Oh! The bridge is down. Each lever has a possible factor pair. Walk up to the one you think is right and press E."},
+      {"text": "A wrong pull costs a heart. If you get it right, wait for all the bridge pieces to rise before crossing."}
+    ]}
+  },
+  "3": {
+    "entrance": {"pages": [
+      {"text": "Is that daylight? It is! We’re finally getting close. Come on, I think we’re going to make it out!"}
+    ]},
+    "minigame": {"id": "answer_portals", "pages": [
+      {"text": "Oh, those portals are the answers! Read the question and check both labels."},
+      {"text": "Jump onto the ledge for the upper portal, or stay on the floor for the lower one. The right answer takes you to the next question."}
+    ]}
+  },
+  "4": {
+    "entrance": {"pages": [
+      {"text": "Wait… we went down? I was sure we were nearly out! Looks like we have to go deeper before we can climb back toward the surface."}
+    ]},
+    "minigame": {"id": "falling_fireballs", "pages": [
+      {"text": "Ah! Did that just fall from the ceiling? When a marker flashes, clear that spot before the fireball hits."},
+      {"text": "The flames linger after impact, so jump over them or wait for them to die down."}
+    ]}
+  },
+  "5": {
+    "entrance": {"pages": [
+      {"text": "These carvings are so worn I can barely make them out. The stone down here must be older than the halls above."}
+    ]},
+    "minigame": {"id": "stone_maze", "pages": [
+      {"text": "Huh. These paths all look alike, but the tiles have different symbols. The eye watches, the ankh is the key of life, and the sun lights the way."},
+      {"text": "Press E near a seal and answer with 1, 2, or 3. A wrong answer costs a heart. Solve all three seals to open the burial door."}
+    ]}
+  },
+  "6": {
+    "entrance": {"pages": [
+      {"text": "One little torch for this whole hall? We must be at the foundations. Once we get through here, let’s find a way back up."}
+    ]},
+    "minigame": {"id": "relic_run", "pages": [
+      {"text": "Those glowing pieces… I think they’re parts of the same relic! Ride the moving platforms and watch the maces before you jump."},
+      {"text": "Collect all four pieces to unlock the chest, then take the door beside it."}
+    ]}
+  },
+  "7": {
+    "entrance": {"pages": [
+      {"text": "Look up! That’s daylight again. We’re climbing for real this time. I can feel it."}
+    ]},
+    "minigame": {"id": "formula_builder", "pages": [
+      {"text": "Oh! The formula is the lock. Press E by the door to inspect it, then drag the stone pieces into the empty slots."},
+      {"text": "Think about what belongs under the square root and what goes on the bottom. Click Check when you’re ready."}
+    ]}
+  },
+  "8": {
+    "entrance": {"pages": [
+      {"text": "Look how bright it is! The surface must be right above us. One more room, and we’re out."}
+    ]},
+    "minigame": {"id": "ancient_mechanism", "pages": [
+      {"text": "Oh! Those plates are connected to the gate. Step on all four, including the two up on the ledges."},
+      {"text": "Each plate stays active after you leave it. Once the gate lifts, follow the corridor right. When you’re standing on sand, you’re out."}
+    ]}
+  }
+}

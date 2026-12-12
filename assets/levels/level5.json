@@ -1,0 +1,112 @@
+{
+  "start_room": "entrance",
+  "rooms": {
+    "entrance": {
+      "background": "background/level5_bg.png",
+      "spawn": [
+        96,
+        662
+      ],
+      "exits": {
+        "left": {
+          "level": 4,
+          "room": "burial",
+          "spawn": [
+            1190,
+            710
+          ]
+        },
+        "right": {
+          "room": "minigame",
+          "spawn": [
+            96,
+            425
+          ]
+        }
+      }
+    },
+    "minigame": {
+      "background": "background/stone_maze_bg.png",
+      "spawn": [
+        96,
+        425
+      ],
+      "layout": [
+        "####################",
+        "###....##...###...##",
+        "###o##.##.#####.#.##",
+        "....##...s##...s#...",
+        "###.#####.##.##.####",
+        "###..a###...o##..a##"
+      ],
+      "alternate_layouts": {
+        "upper_run": [
+          "####################",
+          "##.....###.....#####",
+          "##o###.###.###.#####",
+          "....##.###.###.##...",
+          "###.##....s###....##",
+          "###.a###############"
+        ],
+        "lower_run": [
+          "#######....a########",
+          "#######.#######....#",
+          "#######....s###.##.#",
+          "....###.###.###..#..",
+          "###.###.###.###.####",
+          "###o....###.....####"
+        ]
+      },
+      "door": [
+        1220,
+        448
+      ],
+      "exits": {
+        "left": {
+          "room": "entrance",
+          "spawn": [
+            1190,
+            662
+          ]
+        },
+        "right": {
+          "room": "burial",
+          "spawn": [
+            96,
+            710
+          ]
+        }
+      }
+    },
+    "burial": {
+      "background": "background/burial_chamber_bg.png",
+      "spawn": [
+        96,
+        710
+      ],
+      "before_reward_dialogue": [
+        "The Level 5 lesson is in this chest."
+      ],
+      "after_reward_dialogue": [
+        "You found the Level 5 lesson. You can read it from your inventory."
+      ],
+      "exits": {
+        "left": {
+          "room": "minigame",
+          "spawn": [
+            1184,
+            425
+          ]
+        },
+        "right": {
+          "level": 6,
+          "room": "entrance",
+          "spawn": [
+            96,
+            662
+          ]
+        }
+      }
+    }
+  }
+}

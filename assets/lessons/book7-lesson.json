@@ -1,12 +1,28 @@
 {
   "spreads": [
     {
-      "left": "Level 7: Lesson overview\n\nThis is a sample page. Add the topic and a short introduction here.\n\nWhat should the reader know by the end?",
-      "right": "Key ideas\n\nAdd the important terms here. Give each term a short explanation and a simple example."
+      "left": "Inequalities and roots\n\nA dial allows readings of zero or below.\n\nx² − 2x − 1 <= 0\n\nWhat if the boundaries are not whole numbers? Find the roots with the formula, then test intervals.",
+      "right": "Read the discriminant\n\nD = b² − 4ac\n\nD > 0   Two real roots\nD = 0   One real root\nD < 0   No real roots\n\nAt zero, + and − give the same root. Negative D has no real square root."
     },
     {
-      "left": "Worked example\n\nPut an example here. Walk through it one step at a time so the reader can follow along.",
-      "right": "Quick check\n\nAdd a practice question here.\n\nFinish with a short recap of the lesson."
+      "left": "Find the boundaries\n\nSet the expression equal to zero.\n\nx² − 2x − 1 = 0\na=1, b=−2, c=−1\nD = (−2)²−4(1)(−1)\nD = 4 + 4\nD = 8",
+      "right": "Keep the roots exact\n\nx=(2±[[sqrt:8]])/2\nx=(2±2[[sqrt:2]])/2\nx = 1 ± [[sqrt:2]]\n\nSince 8 = 4 × 2, its square root is twice the square root of 2. Both terms can then be divided by 2."
+    },
+    {
+      "left": "Test the intervals\n\nP = x² − 2x − 1\nRoots are about −0.41 and 2.41.\n\nLeft, x = −1\nP = 2\nMiddle, x = 1\nP = −2\nRight, x = 3\nP = 2\n\nThe middle is negative.",
+      "right": "Include the endpoints\n\n[1−[[sqrt:2]], 1+[[sqrt:2]]]\n\nBoth roots give zero, so <= includes them. Between them, P < 0.\n\nKeep the endpoints exact. Use rounded roots only to pick test values."
+    },
+    {
+      "left": "When D is negative\n\nFor x² + 1, D = −4.\n\nThe parabola never meets the x-axis. A continuous curve cannot change sign without passing through zero.\n\nAt x = 0, x² + 1 = 1, so it is positive everywhere.",
+      "right": "Try it\n\nSolve the inequality.\n\nx² + 2x − 2 >= 0\n\nFind D, use the formula, and test the intervals. Decide whether the roots belong.\n\nWork it out before turning."
+    },
+    {
+      "left": "Practice answer\n\nD = 2² − 4(1)(−2)\nD = 12\nx=(−2±[[sqrt:12]])/2\nx=(−2±2[[sqrt:3]])/2\nx = −1 ± [[sqrt:3]]\n\nSince 12 = 4 × 3, take 2 outside the square root.",
+      "right": "Test your intervals\n\nP = x² + 2x − 2\n\nThe roots are about −2.73 and 0.73.\n\nLeft, x = −3\nP = 1\nMiddle, x = −1\nP = −3\nRight, x = 1\nP = 1"
+    },
+    {
+      "left": "Read your solution\n\nx <= −1−[[sqrt:3]]\nor\nx >= −1+[[sqrt:3]]\n\nUse the two outside intervals. The middle is negative. Both roots count because >= includes zero.",
+      "right": "Check the sign\n\nAt x = 0, P = −2, so 0 should be outside the answer.\n\nAt x = 2, P = 6, so 2 should be inside. The two exact roots separate these signs."
     }
   ]
 }

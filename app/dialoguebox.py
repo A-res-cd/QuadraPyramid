@@ -23,9 +23,18 @@ class DialogueBox:
 
     def open(self, speaker, lines):
         """Show a conversation made of (portrait index, text) pairs."""
-        self.speaker = self.font.render(speaker, True, COLORS["karis_name"])
-        self.lines = tuple(lines)
+        self.open_pages((speaker, portrait, text) for portrait, text in lines)
+
+    def open_pages(self, pages):
+        """Allow each page to display a different speaker and portrait."""
+        pages = tuple(pages)
+        labels = {speaker: self.font.render(speaker, True, COLORS["karis_name"])
+                  for speaker in dict.fromkeys(page[0] for page in pages)}
+        self.speaker_labels = tuple(labels[speaker] for speaker, _, _ in pages)
+        self.lines = tuple((portrait, text) for _, portrait, text in pages)
         self.index = 0
+        self.revealed = 0.0
+        self.letters_since_blip = 0
 
     def update(self, dt):
         if not self.active:
@@ -94,10 +103,11 @@ class DialogueBox:
         pygame.draw.rect(screen, "#FFE3B3", box, border_radius=13)
         pygame.draw.rect(screen, "#A6622C", box, width=3, border_radius=13)
 
-        name_box = pygame.Rect(box.left + 14, box.top - 32, max(112, self.speaker.get_width() + 36), 38)
+        speaker = self.speaker_labels[self.index]
+        name_box = pygame.Rect(box.left + 14, box.top - 32, max(112, speaker.get_width() + 36), 38)
         pygame.draw.rect(screen, "#67321B", name_box, border_radius=8)
         pygame.draw.rect(screen, "#C58845", name_box, width=2, border_radius=8)
-        screen.blit(self.speaker, self.speaker.get_rect(center=name_box.center))
+        screen.blit(speaker, speaker.get_rect(center=name_box.center))
 
         remaining = int(self.revealed)
         for index, row in enumerate(rows):

@@ -1,12 +1,24 @@
 {
   "spreads": [
     {
-      "left": "Level 2: Lesson overview\n\nThis is a sample page. Add the topic and a short introduction here.\n\nWhat should the reader know by the end?",
-      "right": "Key ideas\n\nAdd the important terms here. Give each term a short explanation and a simple example."
+      "left": "Factoring and roots\n\nOn Factor Bridge, which lever matches x² + 7x + 12? Factoring rewrites a sum as a product. You can expand it to check your choice.",
+      "right": "Why the pair matters\n\nFor a = 1, try:\n\nP = (x + m)(x + n)\nP = x²+nx+mx+mn\nP = x²+(m+n)x+mn\n\nm + n is the x coefficient.\nmn is the constant."
     },
     {
-      "left": "Worked example\n\nPut an example here. Walk through it one step at a time so the reader can follow along.",
-      "right": "Quick check\n\nAdd a practice question here.\n\nFinish with a short recap of the lesson."
+      "left": "Find the pair\n\nFor x² + 7x + 12, find two numbers.\n\nproduct = 12\nsum = 7\n\n1 and 12 add to 13.\n2 and 6 add to 8.\n3 and 4 add to 7.\n\nUse 3 and 4 in the two factors.",
+      "right": "Check the factors\n\nP = (x + 3)(x + 4)\nP = x(x+4) + 3(x+4)\nP = x²+4x+3x+12\nP = x² + 7x + 12\n\nExpanding gives the bridge expression exactly."
+    },
+    {
+      "left": "Use the zero product\n\nThe zero-product property says that if a product is zero, at least one factor is zero.\n\nx² + 7x + 12 = 0\n(x + 3)(x + 4) = 0\nx+3 = 0 or x+4 = 0\nx = −3 or x = −4\n\nThese values are the roots.",
+      "right": "Spot the mistake\n\nThe numbers in the factors are 3 and 4. The roots are −3 and −4.\n\nCheck x + 3. It equals zero at −3. At +3 it equals 6."
+    },
+    {
+      "left": "Try it\n\nFactor and solve\nx² + 9x + 20 = 0\n\nFind two numbers that multiply to 20 and add to 9. Expand your factors to check. Then find the roots.",
+      "right": "Pick and test a pair\n\nStart with factor pairs of 20. Test the sum before writing the two factors.\n\nThen set each factor equal to zero. Turn the page after you find both roots."
+    },
+    {
+      "left": "Practice answer\n\n4 × 5 = 20\n4 + 5 = 9\n\nP = (x + 4)(x + 5)\nP = x²+5x+4x+20\nP = x² + 9x + 20\n\nBoth the sum and the product match.",
+      "right": "Check your roots\n\n(x + 4)(x + 5) = 0\nx+4 = 0 or x+5 = 0\nx = −4 or x = −5\n\nAt −4 the first factor is zero. At −5 the second factor is zero."
     }
   ]
 }

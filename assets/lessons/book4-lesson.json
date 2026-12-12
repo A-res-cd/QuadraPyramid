@@ -1,12 +1,24 @@
 {
   "spreads": [
     {
-      "left": "Level 4: Lesson overview\n\nThis is a sample page. Add the topic and a short introduction here.\n\nWhat should the reader know by the end?",
-      "right": "Key ideas\n\nAdd the important terms here. Give each term a short explanation and a simple example."
+      "left": "Quadratic inequalities\n\nA chamber opens while a dial's reading is zero or below. Which settings work?\n\nx² − x − 6 <= 0\n\nStart by finding where the reading is exactly zero.",
+      "right": "Find the boundaries\n\nx² − x − 6 = 0\n(x + 2)(x − 3) = 0\nx+2 = 0 or x−3 = 0\nx = −2 or x = 3\n\n2 and −3 multiply to −6 and add to −1. Set each factor to zero using Book 2."
     },
     {
-      "left": "Worked example\n\nPut an example here. Walk through it one step at a time so the reader can follow along.",
-      "right": "Quick check\n\nAdd a practice question here.\n\nFinish with a short recap of the lesson."
+      "left": "Split the number line\n\nRoots split the line into ranges called intervals.\n\nx < −2\n−2 < x < 3\nx > 3\n\nEach factor keeps its sign inside an interval. So the product keeps its sign there too.",
+      "right": "Test each interval\n\nUse P = (x+2)(x−3).\n\nAt x = −3\nP = (−1)(−6)\nP = 6\n\nAt x = 0\nP = (2)(−3)\nP = −6\n\nAt x = 4\nP = (6)(1)\nP = 6"
+    },
+    {
+      "left": "Choose and check\n\nOnly the middle is negative. Both roots give zero, which <= allows.\n\n[−2, 3]\nThe brackets include both ends.\n\nInside, x = 0 gives −6.\nOutside, x = 4 gives 6.",
+      "right": "Spot the mistake\n\nThe roots are boundaries. Listing just −2 and 3 leaves out the entire middle interval.\n\nAlways test between and outside the roots."
+    },
+    {
+      "left": "Try it\n\nSolve the inequality.\n\nx²−2x−8 >= 0\n\nFactor, find the roots, and test all three intervals. Decide which endpoints to include.",
+      "right": "Choose test values\n\nOnce you have two roots, try one value to the left, one between them, and one to the right.\n\nTurn the page after you choose your intervals."
+    },
+    {
+      "left": "Practice answer\n\nP = (x + 2)(x − 4)\n(x + 2)(x − 4) = 0\nx = −2 or x = 4\n\nAt −3, P = 7.\nAt 0, P = −8.\nAt 5, P = 7.",
+      "right": "Check your intervals\n\nx <= −2 or x >= 4\n\nThe outside intervals give positive values. The roots give zero, so >= includes both. The middle is negative."
     }
   ]
 }

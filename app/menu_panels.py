@@ -85,7 +85,6 @@ class MenuPanel:
                 self.close()
 
             elif self.name == 'New Game' and self.submit_button.collidepoint(event.pos):
-                self.click_sfx.play()
                 return 'confirm_new_game'
     
             elif self.field_labels:
@@ -261,10 +260,14 @@ class MenuPanel:
             pygame.draw.rect(screen, '#D5A46F', track, border_radius=7)
             pygame.draw.rect(screen, '#90633C', track, width=1, border_radius=7)
             text = 'Locked'
-            if level in self.obtained_books or level == 1 or level - 1 in self.obtained_books:
+            room_ids = self.level_room_ids.get(level, set())
+            if "escape" in room_ids:
+                unlocked = {level - 1, level} <= self.obtained_books
+            else:
+                unlocked = level == 1 or level in self.obtained_books or level - 1 in self.obtained_books
+            if unlocked:
                 progress = 0.0
-                room_ids = self.level_room_ids.get(level)
-                if level in self.obtained_books:
+                if level in self.obtained_books and "escape" not in room_ids:
                     progress = 1.0
                 elif room_ids:
                     cleared = room_ids.intersection(self.cleared_rooms.get(level, ()))

@@ -1,0 +1,55 @@
+{
+  "start_room": "entrance",
+  "rooms": {
+    "entrance": {
+      "background": "background/level2_bg.png",
+      "spawn": [96, 662],
+      "exits": {
+        "left": {
+          "level": 1,
+          "room": "burial",
+          "spawn": [1190, 710]
+        },
+        "right": {
+          "room": "minigame",
+          "spawn": [48, 535]
+        }
+      }
+    },
+    "minigame": {
+      "background": "background/factor_bridge_bg.png",
+      "spawn": [48, 535],
+      "exits": {
+        "left": {
+          "room": "entrance",
+          "spawn": [1190, 662]
+        },
+        "right": {
+          "room": "burial",
+          "spawn": [96, 710]
+        }
+      }
+    },
+    "burial": {
+      "background": "background/burial_chamber_bg.png",
+      "spawn": [96, 710],
+      "before_reward_dialogue": [
+        "The next lesson book is in this chest."
+      ],
+      "after_reward_dialogue": [
+        "You found the Level 2 lesson. Open your inventory to read it. The passage on the right leads to Level 3."
+      ],
+      "exits": {
+        "left": {
+          "room": "minigame",
+          "spawn": [1090, 535]
+        },
+        "right": {
+          "level": 3,
+          "room": "entrance",
+          "spawn": [96, 662]
+        }
+      }
+    }
+  }
+}

@@ -1,8 +1,49 @@
 import json
+import re
 
 from settings import *
 from animation import Animation
 from support import folder_importer, ASSETS_FOLDER, load_image
+
+SQUARE_ROOT_TAG = re.compile(r"\[\[sqrt:([^\[\]\n]+)\]\]")
+
+
+def render_formula_line(font, text, ink):
+    runs = []
+    start = 0
+    for match in SQUARE_ROOT_TAG.finditer(text):
+        if match.start() > start:
+            runs.append((font.render(text[start:match.start()], True, ink), False))
+        runs.append((font.render(match.group(1), True, ink), True))
+        start = match.end()
+    if start < len(text):
+        runs.append((font.render(text[start:], True, ink), False))
+
+    hook_width = 12
+    padding = 2
+    bar_space = 5
+    radical_width = hook_width + 2 * padding
+    width = sum(run.get_width() + (radical_width if rooted else 0) for run, rooted in runs)
+    text_height = max(run.get_height() for run, _ in runs)
+    height = max(font.get_linesize(), bar_space + text_height)
+    formula = pygame.Surface((width, height), pygame.SRCALPHA)
+    x = 0
+    for run, rooted in runs:
+        if rooted:
+            end = x + radical_width + run.get_width()
+            pygame.draw.lines(
+                formula, ink, False,
+                [(x + 1, height - 10), (x + 4, height - 12),
+                 (x + 7, height - 4), (x + hook_width, 2), (end - 2, 2)],
+                2,
+            )
+            formula.blit(run, (x + hook_width + padding, bar_space))
+            x = end
+        else:
+            formula.blit(run, (x, bar_space))
+            x += run.get_width()
+    return formula
+
 
 def get_frame(sheet, column, *, columns):
     width, height = sheet.get_size()
@@ -116,6 +157,7 @@ class Book:
 class BookInventory:
     FRAME_DURATION = 0.14
     BOOK_MARGIN = 50
+    SQUARE_ROOT = SQUARE_ROOT_TAG
 
     def __init__(
         self, books, obtained_books, font, *,
@@ -318,7 +360,7 @@ class BookInventory:
                 round(book_rect.width * 0.30),
                 round(book_rect.height * 0.57),
             )
-            text = self.font.render(spread[side], True, ink, wraplength=page.width)
+            text = self.render_lesson_page(spread[side], ink, page.width)
             old_clip = screen.get_clip()
             screen.set_clip(page.clip(old_clip))
             screen.blit(text, page.topleft)
@@ -330,3 +372,27 @@ class BookInventory:
 
         controls = self.font.render("Left / Right to turn    Esc for books", True, "white")
         screen.blit(controls, controls.get_rect(midbottom=(center_x, screen.get_height() - 10)))
+
+    def render_lesson_page(self, text, ink, width):
+        if not self.SQUARE_ROOT.search(text):
+            return self.font.render(text, True, ink, wraplength=width)
+
+        lines = []
+        for line in text.split("\n"):
+            if self.SQUARE_ROOT.search(line):
+                lines.append(self.render_formula_line(line, ink))
+            else:
+                lines.append(self.font.render(line or " ", True, ink, wraplength=width))
+
+        page = pygame.Surface(
+            (max(line.get_width() for line in lines), sum(line.get_height() for line in lines)),
+            pygame.SRCALPHA,
+        )
+        y = 0
+        for line in lines:
+            page.blit(line, (0, y))
+            y += line.get_height()
+        return page
+
+    def render_formula_line(self, text, ink):
+        return render_formula_line(self.font, text, ink)

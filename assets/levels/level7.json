@@ -1,0 +1,113 @@
+{
+  "start_room": "entrance",
+  "rooms": {
+    "entrance": {
+      "background": "background/level7_bg.png",
+      "spawn": [96, 662],
+      "exits": {
+        "left": {
+          "level": 6,
+          "room": "burial",
+          "spawn": [1190, 710]
+        },
+        "right": {
+          "room": "minigame",
+          "spawn": [96, 597]
+        }
+      }
+    },
+    "minigame": {
+      "background": "background/formula_builder_bg.png",
+      "spawn": [96, 597],
+      "floor_y": 597,
+      "door": [795, 612],
+      "puzzles": [
+        {
+          "board_labels": {
+            "result": "x =",
+            "leading_term": "−b",
+            "denominator_prefix": "2"
+          },
+          "tiles": {
+            "plus-minus": "±",
+            "a": "a",
+            "discriminant": "b² − 4ac",
+            "4ac": "4ac"
+          },
+          "solution": {
+            "sign": "plus-minus",
+            "radicand": "discriminant",
+            "denominator": "a"
+          },
+          "instructions": "Assemble the quadratic formula.",
+          "missing_feedback": "Fill all three slots first.",
+          "wrong_feedback": "Check the sign, the square root, and the denominator."
+        },
+        {
+          "equation": "2x² − 3x − 2 = 0",
+          "slot_labels": {
+            "a": "a",
+            "b": "b",
+            "c": "c"
+          },
+          "tiles": {
+            "two": "2",
+            "negative-three": "−3",
+            "negative-two": "−2",
+            "three": "3"
+          },
+          "solution": {
+            "a": "two",
+            "b": "negative-three",
+            "c": "negative-two"
+          },
+          "preview": "x = (−{b} ± [[sqrt:{b}² − 4 × {a} × {c}]]) / (2 × {a})",
+          "instructions": "Drag the signed coefficients into a, b, and c.",
+          "missing_feedback": "Fill a, b, and c. Keep the sign with each coefficient.",
+          "wrong_feedback": "Keep each sign. The coefficient of x is negative in this equation."
+        }
+      ],
+      "exits": {
+        "left": {
+          "room": "entrance",
+          "spawn": [1190, 662]
+        },
+        "right": {
+          "room": "burial",
+          "spawn": [96, 710]
+        }
+      }
+    },
+    "burial": {
+      "background": "background/burial_chamber_bg.png",
+      "spawn": [96, 710],
+      "chest_position": [432, 680],
+      "extra_rewards": [
+        {
+          "book": 8,
+          "position": [848, 680],
+          "after_reward_dialogue": [
+            "You found the final lesson. Keep it with you as you head to the summit."
+          ]
+        }
+      ],
+      "before_reward_dialogue": [
+        "Book 7 and Book 8 are here. Open both chests before you head to the summit."
+      ],
+      "after_reward_dialogue": [
+        "You found the Level 7 lesson. You can read it from your inventory."
+      ],
+      "exits": {
+        "left": {
+          "room": "minigame",
+          "spawn": [1030, 597]
+        },
+        "right": {
+          "level": 8,
+          "room": "entrance",
+          "spawn": [96, 662]
+        }
+      }
+    }
+  }
+}

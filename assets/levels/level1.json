@@ -5,14 +5,51 @@
       "background": "background/level1_bg.png",
       "spawn": [428.5, 662],
       "exits": {
+        "right": {"room": "minigame", "spawn": [96, 558]}
+      }
+    },
+    "minigame": {
+      "background": "background/lava_crossing_bg.png",
+      "spawn": [96, 558],
+      "lava_y": 582,
+      "platform_scale": 0.7,
+      "player_scale": 0.85,
+      "exit_bank_width": 256,
+      "platform_positions": {
+        "entrance_bank": [[0, 558]],
+        "moving_platform": [
+          [260, 550], [574, 550],
+          [1200, 550], [1514, 550],
+          [2150, 550], [2486, 550], [2822, 550]
+        ],
+        "horizontal_platform": [
+          [417, 530], [731, 540],
+          [1357, 530], [1671, 540],
+          [2318, 530], [2654, 540]
+        ],
+        "safe_island": [[888, 510], [1826, 510]],
+        "exit_bank": [[2944, 558]]
+      },
+      "exits": {
+        "left": {"room": "entrance", "spawn": [1090, 662]},
         "right": {"room": "burial", "spawn": [96, 710]}
       }
     },
     "burial": {
       "background": "background/burial_chamber_bg.png",
       "spawn": [96, 710],
+      "before_reward_dialogue": [
+        "The lesson book is in that chest. Open it before you go any farther."
+      ],
+      "after_reward_dialogue": [
+        "You found the lesson book. You can open it from your inventory anytime. The passage on the right leads to Level 2."
+      ],
       "exits": {
-        "left": {"room": "entrance", "spawn": [1190, 705]}
+        "left": {"room": "minigame", "spawn": [3005, 558]},
+        "right": {
+          "level": 2,
+          "room": "entrance",
+          "spawn": [96, 662]}
       }
     }
   }
