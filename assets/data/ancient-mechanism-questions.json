@@ -1,0 +1,98 @@
+[
+  {
+    "book": 6,
+    "topic": "The Quadratic Formula",
+    "question": "What is the discriminant of x² − 6x + 5 = 0?",
+    "choices": ["56", "16", "4"],
+    "correct": 2,
+    "hint": "Use b² − 4ac. Squaring −6 gives 36."
+  },
+  {
+    "book": 6,
+    "topic": "The Quadratic Formula",
+    "question": "For 2x² + 5x − 3 = 0, what is 2a?",
+    "choices": ["4", "2", "10"],
+    "correct": 1,
+    "hint": "The denominator is twice the coefficient of x²."
+  },
+  {
+    "book": 7,
+    "topic": "Discriminants and Roots",
+    "question": "How many real roots does x² + 4x + 4 = 0 have?",
+    "choices": ["Two distinct roots", "No real roots", "One repeated root"],
+    "correct": 3,
+    "hint": "The discriminant is zero, so both signs give the same value."
+  },
+  {
+    "book": 7,
+    "topic": "Discriminants and Roots",
+    "question": "How many real roots does x² + 2x + 5 = 0 have?",
+    "choices": ["No real roots", "One repeated root", "Two distinct roots"],
+    "correct": 1,
+    "hint": "Compare 2² with 4 × 1 × 5 to find the sign of the discriminant."
+  },
+  {
+    "book": 6,
+    "topic": "The Quadratic Formula",
+    "question": "For 3x² − 5x − 2 = 0, what is −b?",
+    "choices": ["−5", "−2", "5"],
+    "correct": 3,
+    "hint": "Read the signed coefficient of x, then take its opposite."
+  },
+  {
+    "book": 2,
+    "topic": "Factoring and Roots",
+    "question": "What are the roots of x² − 4x − 5 = 0?",
+    "choices": ["−5 and 1", "−1 and 5", "1 and 5"],
+    "correct": 2,
+    "hint": "Factor into (x − 5)(x + 1), then set each factor equal to zero."
+  },
+  {
+    "book": 4,
+    "topic": "Quadratic Inequalities",
+    "question": "Where is x² − 9 < 0?",
+    "choices": ["−3 < x < 3", "−3 ≤ x ≤ 3", "x < −3 or x > 3"],
+    "correct": 1,
+    "hint": "Test x = 0. The strict inequality excludes the roots."
+  },
+  {
+    "book": 4,
+    "topic": "Quadratic Inequalities",
+    "question": "Where is x² − 5x + 6 ≥ 0?",
+    "choices": ["2 ≤ x ≤ 3", "x < 2 or x > 3", "x ≤ 2 or x ≥ 3"],
+    "correct": 3,
+    "hint": "Factor into (x − 2)(x − 3). Zero counts at the endpoints."
+  },
+  {
+    "book": 5,
+    "topic": "Reading a Parabola",
+    "question": "Where is (x − 2)² ≤ 0?",
+    "choices": ["x ≤ 2", "Only x = 2", "Every real x"],
+    "correct": 2,
+    "hint": "A square is never negative. Find where it equals zero."
+  },
+  {
+    "book": 8,
+    "topic": "Courtyard Area",
+    "question": "If w(w + 3) ≥ 40, what is the smallest width?",
+    "choices": ["4 meters", "8 meters", "5 meters"],
+    "correct": 3,
+    "hint": "Test the widths in the product. Keep the smallest one that gives at least 40."
+  },
+  {
+    "book": 8,
+    "topic": "Courtyard Area",
+    "question": "If w(w + 4) ≥ 45, what is the smallest width?",
+    "choices": ["5 meters", "9 meters", "4 meters"],
+    "correct": 1,
+    "hint": "The boundary factors are (w + 9)(w − 5). A width must be positive."
+  },
+  {
+    "book": 8,
+    "topic": "Courtyard Area",
+    "question": "Width w, length w + 5. Which gives at least 36 m²?",
+    "choices": ["w + (w + 5) ≥ 36", "w(w + 5) ≥ 36", "w(w + 5) ≤ 36"],
+    "correct": 2,
+    "hint": "Multiply width by length. At least means 36 or more."
+  }
+]

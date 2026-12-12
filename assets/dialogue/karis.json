@@ -70,7 +70,8 @@
       {"text": "Look how bright it is! The surface must be right above us. One more room, and we’re out."}
     ]},
     "minigame": {"id": "ancient_mechanism", "pages": [
-      {"text": "Oh! Those plates are connected to the gate. Step on all four, including the two up on the ledges."},
+      {"text": "Those four plates power the gate. Stand on each plate, including the two on the ledges, and press E to see its problem."},
+      {"text": "Answer with 1, 2, or 3. A correct answer powers the plate. A wrong answer costs a heart."},
       {"text": "Each plate stays active after you leave it. Once the gate lifts, follow the corridor right. When you’re standing on sand, you’re out."}
     ]}
   }

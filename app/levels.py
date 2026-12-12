@@ -8,7 +8,7 @@ from minigames import (
     AncientMechanism, AnswerPortals, FactorBridge, FallingFireballs, FormulaBuilder, LavaCross, RelicRun,
     SceneMinigame, StoneMaze,
 )
-from scene_manager import SceneBurialRoom, SceneEntrance, SceneLevel1, SceneLevel2, ScenePyramidEscape
+from scene_manager import SceneBurialRoom, SceneEntrance, SceneLevel1, ScenePyramidEscape
 from settings import pygame
 from support import ASSETS_FOLDER, load_image
 
@@ -275,105 +275,19 @@ def create_level_one(game, *, checkpoint=None):
     return enter_room(room_id, position)
 
 def create_level_two(game, *, checkpoint=None):
-    level_number = 2
-    level_data = load_level_data(level_number)
-    rooms = level_data["rooms"]
-    book = game.book_objects[level_number]
-    game.book_inventory.prepare_book_frames(book)
+    def build_minigame(background, _room_data, _on_death):
+        cleared = "minigame" in game.cleared_rooms.get(2, ())
+        bank = load_question_data("factor-bridge")
+        question = bank[0] if cleared else draw_questions(bank, game.bridge_question_deck, 1)[0]
+        bridge = FactorBridge(
+            background, game.player, game.panel_font, question,
+            lever_sfx=game.audio["ui-button-click"], bridge_sfx=game.audio["cage-unlock"],
+        )
+        if cleared:
+            bridge.restore_bridge()
+        return bridge
 
-    def enter_room(room_id, position):
-        room_data = rooms[room_id]
-
-        if room_id == "entrance":
-            room = SceneLevel2(
-                room_data,
-                game.player,
-                on_exit=lambda side: follow_exit(room_id, side),
-                dialogue=create_room_intro(game, level_number, room_id),
-            )
-
-        elif room_id == "minigame":
-            cleared = room_id in game.cleared_rooms.get(level_number, ())
-            bank = load_question_data("factor-bridge")
-            question = bank[0] if cleared else draw_questions(bank, game.bridge_question_deck, 1)[0]
-            bridge = FactorBridge(
-                room_data, game.player, game.panel_font, question,
-                lever_sfx=game.audio["ui-button-click"], bridge_sfx=game.audio["cage-unlock"],
-            )
-
-            if cleared:
-                bridge.restore_bridge()
-
-            room = SceneMinigame(
-                bridge,
-                on_complete=lambda: follow_exit(room_id, "right"),
-                on_back=lambda: follow_exit(room_id, "left"),
-                dialogue=create_room_intro(game, level_number, room_id),
-                exit_sfx=game.audio["ui-button-click"],
-            )
-
-        elif room_id == "burial":
-            reward = Item(
-                "lesson_book", (0, 0), cols=8,
-                sheet=load_image(*book.reward_path),
-            )
-            on_right_exit = None
-            if "right" in room_data["exits"]:
-                on_right_exit = lambda: follow_exit(room_id, "right")
-            room = SceneBurialRoom(
-                game.font,
-                load_image(room_data["background"]),
-                game.player,
-                game.props["chest"],
-                entry_side="left",
-                on_exit=lambda: follow_exit(room_id, "left"),
-                reward=reward,
-                level_number=level_number,
-                obtained_books=game.obtained_books,
-                on_book_collected=game.record_book,
-                chest_open_sfx=game.audio["chest-open"],
-                reward_sfx=game.audio["item-reward-reveal"],
-                on_right_exit=on_right_exit,
-                **burial_dialogue_options(game, room_data, level_number),
-            )
-
-        else:
-            raise ValueError(f"Unknown Level {level_number} room: {room_id}")
-
-        room.room_id = room_id
-        room.level_number = level_number
-
-        if isinstance(room, SceneMinigame):
-            room.spawn_at(position)
-        else:
-            game.player.spawn_at(position)
-
-        game.clock.tick()
-        return room
-
-    def follow_exit(room_id, side):
-        exit_data = rooms[room_id]["exits"][side]
-
-        def load_next_room():
-            next_room = enter_exit_destination(game, level_number, exit_data, enter_room)
-
-            if side == "right" and room_id in ("entrance", "minigame"):
-                game.cleared_rooms.setdefault(level_number, set()).add(room_id)
-
-            game.save_checkpoint(next_room)
-            return next_room
-
-        game.scene.fade_to(load_next_room)
-
-    if checkpoint is None:
-        room_id = level_data["start_room"]
-        position = rooms[room_id]["spawn"]
-    else:
-        room_id = checkpoint["room"]
-        position = checkpoint["position"]
-
-    game.main_menu.bg_music.stop()
-    return enter_room(room_id, position)
+    return create_level_with_intro(game, 2, checkpoint=checkpoint, build_minigame=build_minigame)
 
 def create_level_three(game, *, checkpoint=None):
     def build_minigame(background, room_data, on_death):
@@ -391,7 +305,6 @@ def create_level_three(game, *, checkpoint=None):
 
     return create_level_with_intro(game, 3, checkpoint=checkpoint, build_minigame=build_minigame)
 
-
 def create_level_four(game, *, checkpoint=None):
     def build_minigame(background, room_data, on_death):
         return FallingFireballs(
@@ -400,7 +313,6 @@ def create_level_four(game, *, checkpoint=None):
         )
 
     return create_level_with_intro(game, 4, checkpoint=checkpoint, build_minigame=build_minigame)
-
 
 def draw_stone_maze_questions(decks):
     banks = load_question_data("stone-maze")
@@ -414,7 +326,6 @@ def draw_stone_maze_questions(decks):
             **question,
         }
     return questions
-
 
 def create_level_five(game, *, checkpoint=None):
     def build_minigame(background, room_data, on_death):
@@ -434,7 +345,6 @@ def create_level_five(game, *, checkpoint=None):
 
     return create_level_with_intro(game, 5, checkpoint=checkpoint, build_minigame=build_minigame)
 
-
 def create_level_six(game, *, checkpoint=None):
     def build_minigame(background, room_data, on_death):
         relic_run = RelicRun(
@@ -448,7 +358,6 @@ def create_level_six(game, *, checkpoint=None):
 
     return create_level_with_intro(game, 6, checkpoint=checkpoint, build_minigame=build_minigame)
 
-
 def create_level_seven(game, *, checkpoint=None):
     def build_minigame(background, room_data, _on_death):
         formula_builder = FormulaBuilder(
@@ -461,19 +370,26 @@ def create_level_seven(game, *, checkpoint=None):
 
     return create_level_with_intro(game, 7, checkpoint=checkpoint, build_minigame=build_minigame)
 
-
 def create_level_eight(game, *, checkpoint=None):
-    def build_minigame(background, room_data, _on_death):
+    def build_minigame(background, room_data, on_death):
+        cleared = "minigame" in game.cleared_rooms.get(8, ())
+        questions = []
+        if not cleared:
+            questions = draw_questions(
+                load_question_data("ancient-mechanism"),
+                game.mechanism_question_deck,
+                len(room_data["plate_positions"]),
+            )
         mechanism = AncientMechanism(
-            background, game.player, room_data, game.panel_font, game.font,
+            background, game.player, room_data, game.panel_font, game.font, questions,
+            on_death=on_death, question_sfx=game.audio["ui-button-click"],
             plate_sfx=game.audio["ui-button-click"], gate_sfx=game.audio["cage-unlock"],
         )
-        if "minigame" in game.cleared_rooms.get(8, ()):
+        if cleared:
             mechanism.restore_completion()
         return mechanism
 
     return create_level_with_intro(game, 8, checkpoint=checkpoint, build_minigame=build_minigame)
-
 
 def create_level_with_intro(game, level_number, *, checkpoint=None, build_minigame=None):
     level_data = load_level_data(level_number)
@@ -492,6 +408,7 @@ def create_level_with_intro(game, level_number, *, checkpoint=None, build_miniga
             room = SceneEntrance(
                 background,
                 game.player,
+                floor_bounds=room_data.get("floor_bounds"),
                 on_exit=on_right,
                 on_back=on_left,
                 dialogue=create_room_intro(game, level_number, room_id),

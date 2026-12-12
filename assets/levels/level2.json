@@ -4,6 +4,7 @@
     "entrance": {
       "background": "background/level2_bg.png",
       "spawn": [96, 662],
+      "floor_bounds": [642, 712],
       "exits": {
         "left": {
           "level": 1,

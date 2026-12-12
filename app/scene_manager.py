@@ -305,7 +305,10 @@ class MainMenuScene:
             self.panel.draw(screen)
 
 class SceneEntrance:
-    def __init__(self, background, player, *, floor_y=662, on_exit=None, on_back=None, dialogue=None):
+    def __init__(
+        self, background, player, *, floor_y=662, floor_bounds=None,
+        on_exit=None, on_back=None, dialogue=None,
+    ):
         self.player = player
         self.on_exit = on_exit
         self.on_back = on_back
@@ -315,15 +318,15 @@ class SceneEntrance:
             background, (WINDOW_WIDTH, WINDOW_HEIGHT)
         )
 
-        feet_height = player.hitbox.height
+        top, bottom = floor_bounds or (floor_y - player.hitbox.height, floor_y)
         half_hitbox = player.hitbox.width / 2
         left = -half_hitbox if on_back is not None else 0
         right = WINDOW_WIDTH + (half_hitbox if on_exit is not None else 0)
         self.floor = pygame.FRect(
             left,
-            floor_y - feet_height,
+            top,
             right - left,
-            feet_height,
+            bottom - top,
         )
 
     @property
@@ -501,18 +504,6 @@ class SceneLevel1:
         pygame.draw.rect(screen, "yellow", self.player.hitbox, 2)
         if self.dialogue_active:
             self.dialogue.draw(screen)
-
-class SceneLevel2(SceneEntrance):
-    def __init__(self, room_data, player, on_exit=None, *, dialogue=None):
-        super().__init__(
-            load_image(room_data["background"]),
-            player,
-            on_exit=(lambda: on_exit("right")) if on_exit is not None else None,
-            on_back=(lambda: on_exit("left")) if on_exit is not None else None,
-            dialogue=dialogue,
-        )
-        half = player.hitbox.width / 2
-        self.floor = pygame.FRect(-half, 642, WINDOW_WIDTH + 2 * half, 70)
 
 class SceneBurialRoom:
     def __init__(

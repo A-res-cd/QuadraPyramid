@@ -362,7 +362,7 @@ class FactorBridge:
     FLOOR_Y = 535
     LEFT_LEDGE_RIGHT = 595
 
-    def __init__(self, room_data, player, font, question, *, lever_sfx, bridge_sfx):
+    def __init__(self, background, player, font, question, *, lever_sfx, bridge_sfx):
         self.player = player
         self.lever_sfx = lever_sfx
         self.bridge_sfx = bridge_sfx
@@ -373,7 +373,7 @@ class FactorBridge:
         self.solved = False
         self.checkpoint_position = (48, self.FLOOR_Y)
 
-        self.background = load_image(room_data["background"])
+        self.background = background
         self.lever_image = load_image("props", "factor-bridge", "lever-idle.png")
         self.pulled_image = load_image("props", "factor-bridge", "lever-pulled.png")
         self.exit_door = ExitDoor(
@@ -1222,10 +1222,107 @@ class FormulaBuilder:
             screen.blit(tile, tile.get_rect(center=self.cursor))
 
 
+class MathQuestion:
+    ANSWER_KEYS = {pygame.K_1: 1, pygame.K_2: 2, pygame.K_3: 3}
+
+    def __init__(self, player, open_sfx, on_death):
+        self.player = player
+        self.open_sfx = open_sfx
+        self.on_death = on_death
+        self.target = None
+        self.respawning = False
+        self.prompt_font = pygame.font.Font(None, 26)
+        self.question_font = pygame.font.Font(None, 36)
+        self.shade = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
+        self.shade.fill((14, 9, 6, 160))
+
+    @property
+    def active(self):
+        return self.target is not None
+
+    def open(self, target, data, heading, marker):
+        self.target = target
+        self.data = data
+        self.heading = heading
+        self.marker = marker
+        self.show_hint = False
+        self.player.direction.update(0, 0)
+        keys = pygame.key.get_pressed()
+        self.held_answer_keys = {key for key in self.ANSWER_KEYS if keys[key]}
+        self.open_sfx.play()
+
+    def handle_events(self, events):
+        for event in events:
+            if event.type == pygame.KEYUP:
+                self.held_answer_keys.discard(event.key)
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_ESCAPE:
+                    self.target = None
+                    return None
+
+                choice = self.ANSWER_KEYS.get(event.key)
+                if choice is None or event.key in self.held_answer_keys:
+                    continue
+                self.held_answer_keys.add(event.key)
+
+                if choice == self.data["correct"]:
+                    target = self.target
+                    self.target = None
+                    return target
+
+                self.player.take_damage(1)
+                if self.player.health == 0:
+                    self.target = None
+                    self.respawning = True
+                    self.on_death()
+                    return None
+                self.show_hint = True
+        return None
+
+    def draw(self, screen):
+        question = self.data
+        screen.blit(self.shade, (0, 0))
+        panel = pygame.Rect(0, 0, 748, 384)
+        panel.center = screen.get_rect().center
+        pygame.draw.rect(screen, "#29170F", panel, border_radius=8)
+        pygame.draw.rect(screen, "#B27638", panel, width=2, border_radius=8)
+
+        ink = "#FFE1A6"
+        left = panel.left + 38
+        top = panel.top
+        marker = self.marker
+        screen.blit(marker, marker.get_rect(midleft=(left, top + 47)))
+        heading = self.question_font.render(self.heading, True, ink)
+        screen.blit(heading, (left + marker.get_width() + 14, top + 22))
+        book = self.prompt_font.render(f"Book {question['book']} - {question['topic']}", True, ink)
+        screen.blit(book, (left + marker.get_width() + 14, top + 53))
+
+        prompt = self.question_font.render(question["question"], True, ink)
+        screen.blit(prompt, (left, top + 104))
+        for number, choice in enumerate(question["choices"], start=1):
+            label = self.question_font.render(f"{number}.  {choice}", True, ink)
+            screen.blit(label, (left, top + 155 + (number - 1) * 39))
+
+        if self.show_hint:
+            hint = self.prompt_font.render(
+                f"Try again. {question['hint']}", True, "#FFD173", wraplength=panel.width - 76,
+            )
+            screen.blit(hint, (left, top + 283))
+
+        controls = self.prompt_font.render("1 / 2 / 3 to answer   Esc to close", True, ink)
+        screen.blit(controls, controls.get_rect(bottomleft=(left, panel.bottom - 23)))
+        health = f"Hearts {self.player.health}/{self.player.max_health}"
+        label = self.prompt_font.render(health, True, ink)
+        screen.blit(label, label.get_rect(bottomright=(panel.right - 38, panel.bottom - 23)))
+
+
 class AncientMechanism(PlatformMinigame):
     GATE_OPEN_SECONDS = 0.9
 
-    def __init__(self, background, player, room_data, font, title_font, *, plate_sfx, gate_sfx):
+    def __init__(
+        self, background, player, room_data, font, title_font, questions, *,
+        on_death, question_sfx, plate_sfx, gate_sfx,
+    ):
         props = ("props", "ancient-mechanism")
         self.platform_art = []
         for kind, positions in room_data["platform_positions"].items():
@@ -1244,6 +1341,8 @@ class AncientMechanism(PlatformMinigame):
             self.plate_idle.get_rect(midbottom=position) for position in room_data["plate_positions"]
         ]
         self.activated_plates = set()
+        self.questions = questions
+        self.question_panel = MathQuestion(player, question_sfx, on_death)
         self.plate_sfx = plate_sfx
         self.gate_sfx = gate_sfx
         self.circuits = room_data["circuits"]
@@ -1264,37 +1363,66 @@ class AncientMechanism(PlatformMinigame):
             font.render(f"Plates {count}/{len(self.plates)}", True, "#FFE1A6")
             for count in range(len(self.plates) + 1)
         ]
-        self.plate_hint = font.render("Step on all four pressure plates.", True, "#FFE1A6")
+        self.plate_hint = font.render("Solve all four pressure plates.", True, "#FFE1A6")
+        self.solve_hint = font.render("Press E to solve", True, "#FFE1A6")
         self.gate_hint = font.render("Gate open. Walk right.", True, "#FFE1A6")
 
     @property
     def gate_open(self):
         return self.gate_time >= self.GATE_OPEN_SECONDS
 
+    @property
+    def puzzle_open(self):
+        return self.question_panel.active
+
     def restore_completion(self):
         self.activated_plates.update(range(len(self.plates)))
         self.gate_time = self.GATE_OPEN_SECONDS
 
+    def respawn(self):
+        self.player.health = self.player.max_health
+        self.spawn_at(self.start_position)
+        self.question_panel.respawning = False
+
+    def nearby_plate(self):
+        if self.ground is None:
+            return None
+        feet = self.player.hitbox
+        return next(
+            (
+                index for index, rect in enumerate(self.plates)
+                if index not in self.activated_plates and feet.bottom == rect.bottom
+                and rect.left <= feet.centerx < rect.right
+            ),
+            None,
+        )
+
+    def handle_events(self, events):
+        if self.question_panel.respawning:
+            return
+        if self.puzzle_open:
+            plate = self.question_panel.handle_events(events)
+            if plate is not None:
+                self.activated_plates.add(plate)
+                sound = self.gate_sfx if len(self.activated_plates) == len(self.plates) else self.plate_sfx
+                sound.play()
+            return
+
+        plate = self.nearby_plate()
+        if plate is not None and any(event.type == pygame.KEYDOWN and event.key == pygame.K_e for event in events):
+            self.question_panel.open(plate, self.questions[plate], f"Pressure Plate {plate + 1}", self.plate_idle)
+        else:
+            super().handle_events(events)
+
     def update(self, dt):
-        if self.completed:
+        if self.completed or self.question_panel.respawning or self.puzzle_open:
             return
         right_edge = None if self.gate_open else self.slab_rect.left
         super().update(min(dt, 1 / 30), right_edge=right_edge)
 
-        feet = self.player.hitbox
-        if self.ground is not None:
-            for index, rect in enumerate(self.plates):
-                on_plate = feet.bottom == rect.bottom and rect.left <= feet.centerx < rect.right
-                if on_plate and index not in self.activated_plates:
-                    self.activated_plates.add(index)
-                    if len(self.activated_plates) == len(self.plates):
-                        self.gate_sfx.play()
-                    else:
-                        self.plate_sfx.play()
-
         if len(self.activated_plates) == len(self.plates):
             self.gate_time = min(self.GATE_OPEN_SECONDS, self.gate_time + dt)
-        if self.gate_open and feet.centerx >= self.exit_x:
+        if self.gate_open and self.player.hitbox.centerx >= self.exit_x:
             self.completed = True
 
     @staticmethod
@@ -1326,7 +1454,16 @@ class AncientMechanism(PlatformMinigame):
         self.draw_player(screen)
         draw_puzzle_label(screen, self.title, (WINDOW_WIDTH // 2, 58))
         draw_puzzle_label(screen, self.count_labels[len(self.activated_plates)], (WINDOW_WIDTH // 2, 98))
-        draw_puzzle_label(screen, self.gate_hint if self.gate_open else self.plate_hint, (WINDOW_WIDTH // 2, 669))
+        if self.puzzle_open:
+            self.question_panel.draw(screen)
+            return
+
+        hint = self.plate_hint
+        if self.gate_open:
+            hint = self.gate_hint
+        elif self.nearby_plate() is not None:
+            hint = self.solve_hint
+        draw_puzzle_label(screen, hint, (WINDOW_WIDTH // 2, 669))
 
 
 class FireballStrike:
@@ -1499,7 +1636,6 @@ class StoneMaze:
     TOP = 192
     PLAYER_SCALE = 0.45
     SEALS = {"o": "Eye", "s": "Sun", "a": "Ankh"}
-    ANSWER_KEYS = {pygame.K_1: 1, pygame.K_2: 2, pygame.K_3: 3}
 
     def __init__(
         self, background, player, room_data, questions, *,
@@ -1512,18 +1648,10 @@ class StoneMaze:
         self.seals = seals if seals is not None else set()
         self.seal_tiles = []
         self.prompt_font = pygame.font.Font(None, 26)
-        self.question_font = pygame.font.Font(None, 36)
         self.questions = questions
         self.start_position = tuple(room_data["spawn"])
-        self.on_death = on_death
-        self.question_sfx = question_sfx
         self.seal_sfx = seal_sfx
-        self.respawning = False
-        self.question_seal = None
-        self.show_hint = False
-        self.held_answer_keys = set()
-        self.question_shade = pygame.Surface((WINDOW_WIDTH, WINDOW_HEIGHT), pygame.SRCALPHA)
-        self.question_shade.fill((14, 9, 6, 160))
+        self.question_panel = MathQuestion(player, question_sfx, on_death)
 
         props = ("props", "stone-maze")
         floor_tile = load_image(*props, "stone-floor-tile.png")
@@ -1571,7 +1699,7 @@ class StoneMaze:
 
     @property
     def puzzle_open(self):
-        return self.question_seal is not None
+        return self.question_panel.active
 
     def spawn_at(self, position):
         self.player.spawn_at(position)
@@ -1579,7 +1707,7 @@ class StoneMaze:
     def respawn(self):
         self.player.health = self.player.max_health
         self.spawn_at(self.start_position)
-        self.respawning = False
+        self.question_panel.respawning = False
 
     def nearby_seal(self):
         center = self.player.hitbox.center
@@ -1592,10 +1720,13 @@ class StoneMaze:
         )
 
     def handle_events(self, events):
-        if self.respawning:
+        if self.question_panel.respawning:
             return
         if self.puzzle_open:
-            self.handle_question_events(events)
+            symbol = self.question_panel.handle_events(events)
+            if symbol is not None:
+                self.seals.add(symbol)
+                self.seal_sfx.play()
             return
 
         for event in events:
@@ -1604,47 +1735,14 @@ class StoneMaze:
 
             symbol = self.nearby_seal()
             if symbol is not None:
-                self.question_seal = symbol
-                self.show_hint = False
-                self.question_sfx.play()
-                self.player.direction.update(0, 0)
-                keys = pygame.key.get_pressed()
-                self.held_answer_keys = {key for key in self.ANSWER_KEYS if keys[key]}
+                question = self.questions[symbol]
+                self.question_panel.open(symbol, question, question["name"], self.markers[symbol])
             elif self.SEALS.keys() <= self.seals and self.exit_door.is_near(self.player.hitbox):
                 self.completed = True
             return
 
-    def handle_question_events(self, events):
-        question = self.questions[self.question_seal]
-        for event in events:
-            if event.type == pygame.KEYUP:
-                self.held_answer_keys.discard(event.key)
-            elif event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
-                    self.question_seal = None
-                    return
-
-                choice = self.ANSWER_KEYS.get(event.key)
-                if choice is None or event.key in self.held_answer_keys:
-                    continue
-                self.held_answer_keys.add(event.key)
-
-                if choice == question["correct"]:
-                    self.seals.add(self.question_seal)
-                    self.question_seal = None
-                    self.seal_sfx.play()
-                    return
-
-                self.player.take_damage(1)
-                if self.player.health == 0:
-                    self.question_seal = None
-                    self.respawning = True
-                    self.on_death()
-                    return
-                self.show_hint = True
-
     def update(self, dt):
-        if self.completed or self.respawning or self.puzzle_open:
+        if self.completed or self.question_panel.respawning or self.puzzle_open:
             return
 
         player = self.player
@@ -1701,7 +1799,7 @@ class StoneMaze:
         self.draw_seal_tracker(screen)
 
         if self.puzzle_open:
-            self.draw_question(screen)
+            self.question_panel.draw(screen)
             return
 
         if self.nearby_seal() is not None:
@@ -1713,40 +1811,6 @@ class StoneMaze:
 
         label = self.prompt_font.render(message, True, "#FFE1A6")
         draw_puzzle_label(screen, label, (WINDOW_WIDTH // 2, 640))
-
-    def draw_question(self, screen):
-        question = self.questions[self.question_seal]
-        screen.blit(self.question_shade, (0, 0))
-        panel = pygame.Rect(0, 0, 748, 384)
-        panel.center = screen.get_rect().center
-        pygame.draw.rect(screen, "#29170F", panel, border_radius=8)
-        pygame.draw.rect(screen, "#B27638", panel, width=2, border_radius=8)
-
-        ink = "#FFE1A6"
-        left = panel.left + 38
-        top = panel.top
-        marker = self.markers[self.question_seal]
-        screen.blit(marker, marker.get_rect(midleft=(left, top + 47)))
-        heading = self.question_font.render(question["name"], True, ink)
-        screen.blit(heading, (left + marker.get_width() + 14, top + 22))
-        book = self.prompt_font.render(f"Book {question['book']} - {question['topic']}", True, ink)
-        screen.blit(book, (left + marker.get_width() + 14, top + 53))
-
-        prompt = self.question_font.render(question["question"], True, ink)
-        screen.blit(prompt, (left, top + 104))
-        for number, choice in enumerate(question["choices"], start=1):
-            label = self.question_font.render(f"{number}.  {choice}", True, ink)
-            screen.blit(label, (left, top + 155 + (number - 1) * 39))
-
-        if self.show_hint:
-            hint = self.prompt_font.render(f"Try again. {question['hint']}", True, "#FFD173")
-            screen.blit(hint, (left, top + 283))
-
-        controls = self.prompt_font.render("1 / 2 / 3 to answer   Esc to close", True, ink)
-        screen.blit(controls, controls.get_rect(bottomleft=(left, panel.bottom - 23)))
-        health = f"Hearts {self.player.health}/{self.player.max_health}"
-        label = self.prompt_font.render(health, True, ink)
-        screen.blit(label, label.get_rect(bottomright=(panel.right - 38, panel.bottom - 23)))
 
     def draw_seal_tracker(self, screen):
         panel = pygame.Rect(0, 0, 264, 82)

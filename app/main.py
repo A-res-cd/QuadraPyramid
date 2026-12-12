@@ -70,6 +70,7 @@ class Game:
         self.maze_question_decks = {}
         self.bridge_question_deck = []
         self.portal_question_deck = []
+        self.mechanism_question_deck = []
 
     def load_profile(self, learner_id):
         name, books, checkpoint, cleared_rooms = None, set(), None, {}
